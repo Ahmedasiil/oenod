@@ -6,6 +6,7 @@ node mock.js > $OUT/mock.log 2>&1 &
 sleep 1
 adb install -r -g "$APK" >/dev/null 2>&1 || adb install -r "$APK"
 PKG=com.oenod.app
+adb shell settings put global hide_error_dialogs 1; adb shell settings put secure anr_show_background 0
 exec </dev/null
 shot(){ adb exec-out screencap -p > $OUT/shots/$1.png; }
 dump(){ rm -f u.xml; adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb pull /sdcard/u.xml u.xml >/dev/null 2>&1; }
@@ -16,7 +17,7 @@ up(){ adb shell input swipe 540 1800 540 900 350; sleep 1; }
 down(){ adb shell input swipe 540 700 540 1900 300; sleep 1; }
 alive(){ adb shell pidof $PKG >/dev/null && adb shell dumpsys activity activities | grep -m1 -E "topResumedActivity|mResumedActivity" | grep -q $PKG; }
 crashes(){ adb logcat -d | grep -cE "FATAL EXCEPTION|ReactNativeJS.*(TypeError|ReferenceError|Invariant)"; }
-clear_noise(){ export EXACT=1; for i in 1 2 3 4 5 6; do if has "Wait"; then tap "Wait"; elif has "Allow"; then tap "Allow"; elif has "Not now"; then tap "Not now"; else break; fi; sleep 3; done; unset EXACT; }
+clear_noise(){ adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1; export EXACT=1; for i in 1 2 3 4 5 6; do if has "Wait"; then tap "Wait"; elif has "Allow"; then tap "Allow"; elif has "Not now"; then tap "Not now"; else break; fi; sleep 3; done; unset EXACT; }
 gohome(){ EXACT=1 tap "Home" || adb shell input tap 125 2240; sleep 4; for k in 1 2 3; do down; done; }
 launch(){ adb shell am force-stop $PKG; adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null; sleep 14; clear_noise; gohome; }
 echo -e "where\tbutton\tresult\tshot" > $OUT/results.tsv
@@ -57,6 +58,7 @@ exec 3< tools.tsv
 while IFS=$'\t' read -r -u 3 name kind path; do
   [ -z "$name" ] && continue
   [ -n "$ONLY" ] && ! grep -qxF "$name" only.txt && continue
+  EXACT=1 has "Wait" && { EXACT=1 tap "Wait"; sleep 2; }
   onevery || { adb shell input keyevent BACK; sleep 3; onevery || toevery; }
   top
   found=0; for k in $(seq 1 16); do EXACT=1 YMIN=520 YMAX=1880 has "$name" && { found=1; break; }; adb shell input swipe 540 1700 540 1150 400; sleep 1; done
