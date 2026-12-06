@@ -30,6 +30,23 @@ http.createServer((q, r) => {
   }
   let b = []; q.on('data', (c) => b.push(c)); q.on('end', () => {
     console.log('API', q.method, q.url);
+    const OUT = process.env.GITHUB_WORKSPACE ? process.env.GITHUB_WORKSPACE + '/out' : '.';
+    const scan = { id: 13, title: 'Receipt', kind: 'Receipt', dest: 'Expenses', pages: 1, created_at: '2026-12-06 07:00:00', read: false, pdf_file_id: 99, summary: '' };
+    if (q.method === 'POST' && u === '/api/scn1/scans') {
+      let o = {}; try { o = JSON.parse(Buffer.concat(b).toString()); } catch (e) {}
+      const dec = (d) => Buffer.from(String(d || '').replace(/^data:[^,]*,/, ''), 'base64');
+      const pdf = dec(o.pdf), th = dec(o.thumb), p1 = dec(o.page1);
+      require('fs').writeFileSync(OUT + '/upload.pdf', pdf); require('fs').writeFileSync(OUT + '/upload-thumb.jpg', th); require('fs').writeFileSync(OUT + '/upload-page1.jpg', p1);
+      const ok = pdf.slice(0, 5).toString() === '%PDF-' && th[0] === 0xff && p1[0] === 0xff && o.title;
+      console.log('SCAN UPLOAD', JSON.stringify({ title: o.title, kind: o.kind, dest: o.dest, pages: o.pages, pdf: pdf.length, thumb: th.length, page1: p1.length, ok: !!ok }));
+      if (!ok) return j({ error: 'Unreadable upload' }, 422);
+      Object.assign(scan, { title: o.title, kind: o.kind, dest: o.dest, pages: o.pages, size: pdf.length }); global.lastScan = scan;
+      return j({ scan });
+    }
+    if (u === '/api/scn1/scans/13/ava') return j({ scan: { ...(global.lastScan || scan), read: true, ai: { summary: 'Receipt from Costco Business Centre, Dec 6 2026: cleaning supplies and paper towels. Total $84.17 including $4.01 GST.', expense: { merchant: 'Costco Business Centre', date: '2026-12-06', total: 84.17, tax: 4.01, category: 'Supplies' } } } });
+    if (u === '/api/scn1/scans/13/file') { try { r.writeHead(200, { 'content-type': 'image/jpeg' }); return r.end(require('fs').readFileSync(OUT + '/upload-thumb.jpg')); } catch (e) { return j({}, 404); } }
+    if (u === '/api/exp5/item') { console.log('EXPENSE', Buffer.concat(b).toString().slice(0, 400)); return j({ ok: true, id: 501 }); }
+    if (q.method === 'PUT' && u === '/api/scn1/scans/13') return j({ scan: { ...(global.lastScan || scan), dest: 'Expenses' } });
     if (data[u]) return j(data[u]);
     return j({ error: 'Demo data only' }, 503);
   });
