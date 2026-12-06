@@ -2,21 +2,21 @@
   "expo": {
     "name": "OENOD",
     "slug": "oenod",
-    "version": "4.7.0",
+    "version": "4.8.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.oenod.app",
-      "buildNumber": "470",
+      "buildNumber": "480",
       "associatedDomains": [
         "applinks:oenod.com",
         "webcredentials:oenod.com"
       ],
       "infoPlist": {
         "NSLocationWhenInUseUsageDescription": "OENOD uses your location to confirm you are at your workplace when you clock in, and to show jobs near you when you tap Near me in Find a job. If your workplace uses site attendance, it also shares your location with your managers while you are clocked in and OENOD is open on your screen. Never on breaks, after you clock out, or while the app is closed.",
-        "NSCameraUsageDescription": "OENOD uses the camera to scan QR badges and for video meetings.",
+        "NSCameraUsageDescription": "OENOD uses the camera to scan documents, receipts and QR badges, and for video meetings.",
         "NSFaceIDUsageDescription": "OENOD uses Face ID to unlock the app quickly.",
         "ITSAppUsesNonExemptEncryption": false,
         "NSLocationAlwaysAndWhenInUseUsageDescription": "OENOD uses your location to confirm you are at your workplace when you clock in. With Arrival alerts on, your phone also notices when you arrive at your workplace on a shift day, even when OENOD is closed, and offers to clock you in. Your phone checks this by itself and sends nothing to OENOD until you tap to clock in. You can turn Arrival alerts off any time in Me. If your workplace uses site attendance, OENOD also shares your location with your managers while you are clocked in and OENOD is open on your screen.",
@@ -37,7 +37,7 @@
     },
     "android": {
       "package": "com.oenod.app",
-      "versionCode": 470,
+      "versionCode": 480,
       "adaptiveIcon": {
         "backgroundColor": "#000C58",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -127,7 +127,7 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "OENOD uses the camera to scan QR badges and for video meetings.",
+          "cameraPermission": "OENOD uses the camera to scan documents, receipts and QR badges, and for video meetings.",
           "recordAudioAndroidPermission": false
         }
       ],
@@ -261,7 +261,7 @@
       [
         "@config-plugins/react-native-webrtc",
         {
-          "cameraPermission": "OENOD uses the camera to scan QR badges and for video meetings.",
+          "cameraPermission": "OENOD uses the camera to scan documents, receipts and QR badges, and for video meetings.",
           "microphonePermission": "OENOD uses the microphone for video meetings in OENOD Meet and for Business Phone calls."
         }
       ],
@@ -270,6 +270,12 @@
         {
           "apsEnvironment": "production",
           "microphoneUsageDescription": "OENOD uses the microphone for video meetings in OENOD Meet and for Business Phone calls."
+        }
+      ],
+      [
+        "react-native-document-scanner-plugin",
+        {
+          "cameraPermission": "OENOD uses the camera to scan documents, receipts and QR badges, and for video meetings."
         }
       ]
     ],

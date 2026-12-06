@@ -94,7 +94,7 @@ const GROUPS: Group[] = [
   ] },
   { name: 'Operations', tools: [
     { name: 'Inventory', icon: 'box', hint: 'Stock', app: '/inventory', who: 'mgr' },
-    { name: 'OENOD Scan', icon: 'scan', ph: 'scan', hint: 'Scan to PDF', web: '/scan', who: 'team' },
+    { name: 'OENOD Scan', icon: 'scan', ph: 'scan', hint: 'Scan to PDF', app: '/scan', who: 'team' },
     { name: 'Storm Center', icon: 'cloud', hint: 'Weather', app: '/storm', who: 'mgr' },
     { name: 'Products', icon: 'grid', hint: 'Menu & items', app: '/products', who: 'mgr' },
     { name: 'Suppliers', icon: 'send', hint: 'Orders', app: '/suppliers', who: 'mgr', mod: 'suppliers' },
