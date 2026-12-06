@@ -1,5 +1,3 @@
-OENOD 4.6
-- New Arrival alerts: on a shift day, your phone notices when you get to work and shows "You're at work. Tap to clock in." It works even when OENOD is closed.
-- One tap clocks you in, with your location checked right then.
-- A reminder comes if your shift has started and you haven't clocked in.
-- Turn Arrival alerts on or off any time in Me > Arrival alerts.
+OENOD 4.7
+- Live stock market line on your home screen. Tap it to open Markets, or hide it in Me.
+- 21 new departments from oenod.com inside Everything.
