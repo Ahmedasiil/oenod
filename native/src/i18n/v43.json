@@ -417,7 +417,9 @@
   "WhatsApp, email, messages": "WhatsApp, courriel, messages",
   "Your first scan shows up here and on oenod.com.": "Votre premier scan apparaît ici et sur oenod.com.",
   "page": "page",
-  "pages": "pages"
+  "pages": "pages",
+  "Fit the page inside the frame": "Placez la page dans le cadre",
+  "Take picture": "Prendre la photo"
  },
  "es": {
   "OENOD could not use your camera or microphone. You can still join, or allow them in your phone Settings.": "OENOD no pudo usar tu cámara o micrófono. Puedes unirte igual, o permitirlos en los Ajustes del teléfono.",
@@ -837,7 +839,9 @@
   "WhatsApp, email, messages": "WhatsApp, correo, mensajes",
   "Your first scan shows up here and on oenod.com.": "Tu primer escaneo aparece aquí y en oenod.com.",
   "page": "página",
-  "pages": "páginas"
+  "pages": "páginas",
+  "Fit the page inside the frame": "Encaja la página en el marco",
+  "Take picture": "Tomar foto"
  },
  "ar": {
   "OENOD could not use your camera or microphone. You can still join, or allow them in your phone Settings.": "لم يتمكن OENOD من استخدام الكاميرا أو الميكروفون. يمكنك الانضمام على أي حال، أو السماح بهما في إعدادات الهاتف.",
@@ -1257,6 +1261,8 @@
   "WhatsApp, email, messages": "واتساب، بريد، رسائل",
   "Your first scan shows up here and on oenod.com.": "يظهر أول مسح لك هنا وعلى oenod.com.",
   "page": "صفحة",
-  "pages": "صفحات"
+  "pages": "صفحات",
+  "Fit the page inside the frame": "ضع الصفحة داخل الإطار",
+  "Take picture": "التقاط صورة"
  }
 }
