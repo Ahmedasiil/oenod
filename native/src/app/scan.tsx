@@ -2,8 +2,10 @@
 // on Android): it finds the page, straightens and crops it at full camera quality. Then the same "How do you want to save
 // it?" step as oenod.com/#/scan: save in OENOD (Ava reads it), save + add expense, or send the PDF. Files go to
 // POST /api/scn1/scans exactly like the web scanner, so every scan shows up on the website too.
-import React, { useState } from 'react';
-import { Image, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import React, { useRef, useState } from 'react';
+import { ActivityIndicator, Image, Modal, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { CameraView, useCameraPermissions } from 'expo-camera';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import * as Sharing from 'expo-sharing';
 import { File, Paths } from 'expo-file-system';
@@ -46,22 +48,33 @@ export default function ScanScreen() {
   const [reading, setReading] = useState(false);
   const [exp, setExp] = useState<{ merchant: string; spent_on: string; amount: string; tax: string; category: string; method: Meth } | null>(null);
   const [expDone, setExpDone] = useState(false);
+  const [cam, setCam] = useState<null | { more: boolean }>(null); // plain camera when the phone has no auto scanner
+  const [perm, askPerm] = useCameraPermissions();
+
+  const gotPages = (got: string[], more: boolean) => {
+    if (!got.length) return;
+    setPages((p) => (more ? [...p, ...got] : got));
+    if (!more) {
+      const k = mode; setKind(k); setDest(destFor(k)); setOut(isBill(k) ? 'exp' : 'oenod');
+      setTitle(`${t(k)} – ${new Date().toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}`);
+    }
+    setStep('save');
+  };
+  const plainCamera = async (more: boolean) => {
+    if (!perm?.granted) { const p = await askPerm(); if (!p.granted) { oops(t('Camera is off for OENOD. Turn it on in your phone Settings to scan.')); return; } }
+    setCam({ more });
+  };
 
   const scan = async (more = false) => {
     if (Platform.OS === 'web') { allScans(); return; }
     try {
       const r = await DocumentScanner.scanDocument({ croppedImageQuality: 100 });
       const got = (r?.scannedImages || []).map((u) => (u.startsWith('file:') || u.startsWith('content:') ? u : 'file://' + u));
-      if (!got.length) return;
-      const all = more ? [...pages, ...got] : got;
-      setPages(all);
-      if (!more) {
-        const k = mode; setKind(k); setDest(destFor(k)); setOut(isBill(k) ? 'exp' : 'oenod');
-        setTitle(`${t(k)} – ${new Date().toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}`);
-      }
-      setStep('save');
+      gotPages(got, more);
     } catch (e: any) {
-      oops(/permission|denied|camera/i.test(String(e?.message)) ? t('Camera is off for OENOD. Turn it on in your phone Settings to scan.') : e);
+      const m = String(e?.message || e);
+      if (/permission|denied/i.test(m) && !/play services/i.test(m)) { oops(t('Camera is off for OENOD. Turn it on in your phone Settings to scan.')); return; }
+      plainCamera(more); // this phone has no auto scanner (no Google Play services, or an old one): use the plain camera
     }
   };
 
@@ -118,6 +131,8 @@ export default function ScanScreen() {
   };
 
   const again = () => { setPages([]); setSaved(null); setExp(null); setStep('home'); };
+
+  if (cam) return <CamShot onCancel={() => setCam(null)} onDone={(u) => { const more = cam.more; setCam(null); gotPages(u, more); }} />;
 
   if (step === 'save') {
     const opts: [Out, IconName, string, string][] = [
@@ -275,5 +290,45 @@ export default function ScanScreen() {
           )) : <None icon="scan" title={t('No scans yet')} sub={t('Your first scan shows up here and on oenod.com.')} />}
       </Card>
     </ToolPage>
+  );
+}
+
+/** Plain camera for phones without the auto scanner: snap one or more pages, then Done. */
+function CamShot({ onCancel, onDone }: { onCancel: () => void; onDone: (uris: string[]) => void }) {
+  const ref = useRef<any>(null);
+  const insets = useSafeAreaInsets();
+  const [shots, setShots] = useState<string[]>([]);
+  const [snapping, setSnapping] = useState(false);
+  const snap = async () => {
+    if (!ref.current || snapping) return;
+    setSnapping(true);
+    try { const p = await ref.current.takePictureAsync({ quality: 0.92 }); if (p?.uri) setShots((s) => [...s, p.uri]); } catch (e) { oops(e); } finally { setSnapping(false); }
+  };
+  return (
+    <Modal visible animationType="slide" onRequestClose={onCancel}>
+      <View style={{ flex: 1, backgroundColor: '#000' }}>
+        <CameraView ref={ref} style={{ flex: 1 }} facing="back" />
+        <View pointerEvents="none" style={{ position: 'absolute', left: 24, right: 24, top: insets.top + 70, bottom: insets.bottom + 170, borderRadius: 18, borderWidth: 2, borderColor: 'rgba(255,255,255,0.7)' }} />
+        <View style={{ position: 'absolute', top: insets.top + 14, left: 16, right: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+          <Pressable onPress={onCancel} accessibilityRole="button" accessibilityLabel={t('Cancel')} style={{ paddingVertical: 8, paddingHorizontal: 14, borderRadius: 99, backgroundColor: 'rgba(0,0,0,0.5)' }}>
+            <Text style={{ color: '#FFFFFF', fontWeight: '700' }}>{t('Cancel')}</Text>
+          </Pressable>
+          <Text style={{ color: '#FFFFFF', fontSize: 13.5, fontWeight: '600', backgroundColor: 'rgba(0,0,0,0.5)', paddingVertical: 6, paddingHorizontal: 12, borderRadius: 99, overflow: 'hidden' }}>{t('Fit the page inside the frame')}</Text>
+        </View>
+        <View style={{ position: 'absolute', left: 0, right: 0, bottom: insets.bottom + 28, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 28 }}>
+          <View style={{ width: 64, height: 64, borderRadius: 12, overflow: 'hidden', backgroundColor: 'rgba(255,255,255,0.12)' }}>
+            {shots.length ? <Image source={{ uri: shots[shots.length - 1] }} style={{ width: '100%', height: '100%' }} /> : null}
+          </View>
+          <Pressable onPress={snap} accessibilityRole="button" accessibilityLabel={t('Take picture')}
+            style={{ width: 78, height: 78, borderRadius: 39, borderWidth: 5, borderColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' }}>
+            {snapping ? <ActivityIndicator color="#FFFFFF" /> : <View style={{ width: 60, height: 60, borderRadius: 30, backgroundColor: '#FFFFFF' }} />}
+          </Pressable>
+          <Pressable onPress={() => onDone(shots)} disabled={!shots.length} accessibilityRole="button" accessibilityLabel={t('Done')}
+            style={{ minWidth: 64, height: 44, borderRadius: 22, paddingHorizontal: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: shots.length ? '#3D5BF5' : 'rgba(255,255,255,0.15)' }}>
+            <Text style={{ color: '#FFFFFF', fontWeight: '800' }}>{shots.length ? `${t('Done')} (${shots.length})` : t('Done')}</Text>
+          </Pressable>
+        </View>
+      </View>
+    </Modal>
   );
 }
