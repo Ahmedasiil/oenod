@@ -1,3 +1,2 @@
-OENOD 4.7
-- Live stock market line on your home screen. Tap it to open Markets, or hide it in Me.
-- 21 new departments from oenod.com inside Everything.
+OENOD 4.8
+- OENOD Scan is now in the app. Scan documents, receipts, ID cards and business cards with your camera. OENOD makes a clean PDF, Ava reads it for you, and receipts can become expenses in one tap.

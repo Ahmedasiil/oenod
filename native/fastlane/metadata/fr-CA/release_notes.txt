@@ -1,3 +1,2 @@
-OENOD 4.7
-- Ligne de la bourse en direct sur votre écran d'accueil. Touchez-la pour ouvrir Marchés, ou masquez-la dans Moi.
-- 21 nouveaux services d'oenod.com dans Tout.
+OENOD 4.8
+- OENOD Scan est maintenant dans l'application. Numérisez documents, reçus, cartes d'identité et cartes professionnelles avec votre caméra. OENOD crée un PDF net, Ava le lit pour vous, et les reçus deviennent des dépenses en un geste.
