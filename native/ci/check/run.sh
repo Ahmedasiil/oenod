@@ -72,6 +72,22 @@ while IFS=$'\t' read -r -u 3 name kind path; do
 done
 exec 3<&-
 
+# 4.8: OENOD Scan opens the phone's document scanner
+if [ -n "$SCAN" ]; then
+  launch; for k in 1 2 3; do has "All tools" && break; up; done; tap "All tools"; sleep 4
+  for k in $(seq 1 16); do EXACT=1 YMIN=520 YMAX=1880 has "OENOD Scan" && break; adb shell input swipe 540 1700 540 1150 400; sleep 1; done
+  c0=$(crashes); EXACT=1 YMIN=520 YMAX=1880 tap "OENOD Scan"; sleep 6; shot 20-scan-home; dump; cp u.xml $OUT/shots/20-scan-home.xml
+  alive && [ "$(crashes)" = "$c0" ] && res scan "Open OENOD Scan" ok 20-scan-home || res scan "Open OENOD Scan" CRASH 20-scan-home
+  for m in "Receipt" "Document"; do EXACT=1 tap "$m" && sleep 1; done; shot 21-scan-modes
+  c0=$(crashes); if tap "Scan a document"; then sleep 15; shot 22-scanner; dump; cp u.xml $OUT/shots/22-scanner.xml
+    alive || adb shell dumpsys activity activities | grep -m1 -E "topResumedActivity" > $OUT/top.txt
+    [ "$(crashes)" = "$c0" ] && res scan "Scan a document opens the scanner" ok 22-scanner || res scan "Scan a document" CRASH 22-scanner
+    adb shell input keyevent BACK; sleep 4; shot 23-after-cancel; alive && res scan "Cancel returns to OENOD" ok 23-after-cancel || res scan "Cancel returns" FAIL 23-after-cancel
+  else res scan "Scan a document" "NOT FOUND" -; fi
+  adb logcat -d | grep -E "FATAL EXCEPTION|ReactNativeJS|DocumentScanner|mlkit" | tail -200 > $OUT/logcat-scan.txt
+  exit 0
+fi
+
 # Me > Stock market line switch hides the line on Home
 launch; tap "Me"; sleep 3; for k in $(seq 1 8); do has "Stock market line" && break; up; done; shot 03-me-switch
 if tap "Stock market line" android.widget.Switch; then sleep 2; shot 04-me-switch-off; tap "Home"; sleep 4; shot 05-home-line-off

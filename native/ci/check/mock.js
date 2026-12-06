@@ -13,6 +13,7 @@ const data = {
   '/api/notifications': { items: [], unread: 0 }, '/api/meetings': { meetings: [] }, '/api/timeoff': { requests: [] }, '/api/schedule': { requests: [], shifts: [] },
   '/api/geo/me': { enabled: false, track: false, consented: true, session: null }, '/api/me/clock': { open: null },
   '/api/markets/watchlist': { symbols: [], ok: true }, '/api/modules': { modules: [] },
+  '/api/scn1': { can_ai: true, total: 2, scans: [{ id: 11, title: 'Receipt – Dec 5, 2026', kind: 'Receipt', dest: 'Expenses', pages: 1, created_at: '2026-12-05 18:20:00', read: true }, { id: 12, title: 'Supplier contract', kind: 'Contract', dest: 'Documents', pages: 3, created_at: '2026-12-04 15:02:00', read: false }] },
 };
 const UA = 'Mozilla/5.0 (Linux; Android 14; Pixel 6) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Mobile Safari/537.36';
 http.createServer((q, r) => {
