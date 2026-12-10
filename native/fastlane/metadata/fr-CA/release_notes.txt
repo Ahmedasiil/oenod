@@ -1,3 +1,4 @@
 OENOD 4.9
 - OENOD Scan est maintenant dans l'application : numérisez documents et reçus, Ava les lit, et les reçus deviennent des dépenses en un geste.
+- Plus de services d'oenod.com dans Tout, comme les cartes-cadeaux, le centre d'aide et la vente en gros.
 - Nouvelle vérification de sécurité : si votre entreprise l'active, OENOD vérifie que votre téléphone bouge pendant que vous êtes pointé et vous demande si ça va, pour qu'on vienne vous aider si vous êtes blessé.
