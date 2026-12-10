@@ -52,7 +52,7 @@ fi
 # Only tap a tile whose centre is clear of the header and the floating tab bar (YMIN/YMAX).
 n=100
 onevery(){ EXACT=1 has "Every part of OENOD, right inside the app. One sign-in."; }
-toevery(){ for t in 1 2 3; do launch; sleep 3; for k in 1 2 3; do has "All tools" && break; up; done; tap "All tools"; sleep 5; onevery && return 0; done; return 1; }
+toevery(){ for t in 1 2 3; do adb shell am start -W -a android.intent.action.VIEW -d "oenod://all" $PKG >/dev/null 2>&1; sleep 6; onevery && return 0; launch; sleep 3; for k in 1 2 3; do has "All tools" && break; up; done; tap "All tools"; sleep 5; onevery && return 0; done; return 1; }
 top(){ for k in 1 2 3 4 5 6; do adb shell input swipe 540 600 540 2000 150; done; sleep 1; }
 toevery
 exec 3< tools.tsv
