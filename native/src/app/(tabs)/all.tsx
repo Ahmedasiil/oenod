@@ -25,6 +25,19 @@ type Tool = { name: string; icon: IconName; hint: string; app?: string; web?: st
 type Group = { name: string; tools: Tool[] };
 
 const GROUPS: Group[] = [
+  // 4.9: the departments added on oenod.com in December 2026 (Ahmed 12-10: everything on the website in the app).
+  { name: 'New in December', tools: [
+    { name: 'Safety check', icon: 'shield', ph: 'shield-check', hint: 'Are you OK?', app: '/safety-check', who: 'staff' },
+    { name: 'Team safety', icon: 'shield', ph: 'shield-check', hint: 'No-movement check', web: '/safety-check', who: 'mgr' },
+    { name: 'Gift cards', icon: 'wallet', ph: 'credit-card', hint: 'Sell & redeem', web: '/gift-cards', who: 'mgr' },
+    { name: 'Help center', icon: 'chat', ph: 'headset', hint: 'Customer tickets', web: '/helpdesk', who: 'mgr' },
+    { name: 'SMS marketing', icon: 'chat', ph: 'chat-circle-dots', hint: 'Text club', web: '/sms-marketing', who: 'mgr' },
+    { name: 'Email marketing', icon: 'mail', ph: 'envelope-simple', hint: 'Email club', web: '/email-marketing', who: 'mgr' },
+    { name: 'Wholesale', icon: 'box', ph: 'buildings', hint: 'Buy & sell B2B', web: '/wholesale', who: 'mgr' },
+    { name: 'Supplier portal', icon: 'box', ph: 'package', hint: 'Supplier sheets', web: '/supplier-portal', who: 'mgr' },
+    { name: 'Catalog book', icon: 'doc', ph: 'file-text', hint: 'Your price book', web: '/catalog-book', who: 'mgr' },
+    { name: 'Card in Wallet', icon: 'wallet', ph: 'identification-card', hint: 'Apple & Google', web: '/profile/wallet', who: 'all' },
+  ] },
   // 4.7: the departments added on oenod.com in November 2026, opened inside the app (one sign-in).
   { name: 'New on OENOD', tools: [
     { name: 'Markets', icon: 'chart', ph: 'trend-up', hint: 'Live stocks', web: '/markets', who: 'mgr' },
