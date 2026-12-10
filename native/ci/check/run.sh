@@ -77,12 +77,15 @@ if [ -n "$SAFETY" ]; then
   adb shell am force-stop $PKG; adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null; sleep 20; clear_noise
   c0=$(crashes)
   for i in 1 2 3 4 5 6; do has "Turn on my safety check" && break; sleep 5; done
+  # Demo video for Google Play's foreground service form: turn on -> "Safety check on" notice -> app closed -> Are you OK?
+  adb shell screenrecord --bit-rate 6000000 --time-limit 175 /sdcard/demo1.mp4 & REC=$!
   shot 30-notice; dump; cp u.xml $OUT/shots/30-notice.xml
   has "Turn on my safety check" && res safety "Notice opens by itself" ok 30-notice || res safety "Notice opens by itself" FAIL 30-notice
   tap "Turn on my safety check"; sleep 4; EXACT=1 has "Allow" && { EXACT=1 tap "Allow"; sleep 3; }; shot 31-on
   grep -q "^NMV NOTICE" $OUT/mock.log && res safety "Turn on (notice accepted)" ok 31-on || res safety "Turn on" FAIL 31-on
   sleep 3; adb shell dumpsys notification --noredact | grep -q "Safety check on" && res safety "Android notice: Safety check on" ok 31-on || res safety "Android notice: Safety check on" FAIL 31-on
   adb shell dumpsys notification --noredact | grep -A3 -i "safety" | head -20 > $OUT/notif.txt
+  adb shell cmd statusbar expand-notifications; sleep 5; shot 31a-shade; adb shell cmd statusbar collapse; sleep 2
   m1=$(grep -c "^NMV MOTION" $OUT/mock.log); adb shell input keyevent HOME; sleep 80; m2=$(grep -c "^NMV MOTION" $OUT/mock.log); shot 31b-closed
   [ "$m2" -gt "$m1" ] && res safety "Reports while OENOD is closed ($m1 -> $m2)" ok - || res safety "Reports while OENOD is closed ($m1 -> $m2)" FAIL -
   grep -q "^NMV MOTION.*\"sensor\":\"app\"" $OUT/mock.log && res safety "Motion reports sent" ok - || res safety "Motion reports sent" FAIL -
@@ -91,6 +94,7 @@ if [ -n "$SAFETY" ]; then
   shot 32-ask; dump; cp u.xml $OUT/shots/32-ask.xml
   EXACT=1 has "Are you OK?" && res safety "Are you OK? full screen" ok 32-ask || res safety "Are you OK? full screen" FAIL 32-ask
   EXACT=1 tap "I'm OK"; sleep 5; shot 33-ok
+  sleep 3; kill $REC 2>/dev/null; sleep 3; adb pull /sdcard/demo1.mp4 $OUT/safety-demo.mp4 >/dev/null 2>&1
   grep -q "^NMV OK" $OUT/mock.log && ! EXACT=1 has "Are you OK?" && res safety "I'm OK closes it" ok 33-ok || res safety "I'm OK closes it" FAIL 33-ok
   for i in $(seq 1 45); do EXACT=1 has "Are you OK?" && break; sleep 5; done
   shot 34-ask-again; EXACT=1 tap "I need help"; sleep 5; shot 35-help
