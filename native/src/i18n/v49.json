@@ -36,7 +36,9 @@
   "On break": "En pause repas",
   "Not turned on yet": "Pas encore activée",
   "Off": "Désactivée",
-  "Waiting for your answer": "En attente de votre réponse"
+  "Waiting for your answer": "En attente de votre réponse",
+  "Safety check on": "Vérification de sécurité activée",
+  "OENOD checks that your phone moves while you are clocked in. It stops when you clock out.": "OENOD vérifie que votre téléphone bouge pendant que vous êtes pointé. Cela s’arrête quand vous dépointez."
  },
  "es": {
   "Safety check": "Control de seguridad",
@@ -75,7 +77,9 @@
   "On break": "En descanso",
   "Not turned on yet": "Aún no activado",
   "Off": "Desactivado",
-  "Waiting for your answer": "Esperando tu respuesta"
+  "Waiting for your answer": "Esperando tu respuesta",
+  "Safety check on": "Control de seguridad activo",
+  "OENOD checks that your phone moves while you are clocked in. It stops when you clock out.": "OENOD comprueba que tu teléfono se mueve mientras estás fichado. Se detiene cuando fichas la salida."
  },
  "ar": {
   "Safety check": "فحص السلامة",
@@ -114,6 +118,8 @@
   "On break": "في استراحة",
   "Not turned on yet": "لم يُفعّل بعد",
   "Off": "متوقف",
-  "Waiting for your answer": "بانتظار إجابتك"
+  "Waiting for your answer": "بانتظار إجابتك",
+  "Safety check on": "فحص السلامة مفعّل",
+  "OENOD checks that your phone moves while you are clocked in. It stops when you clock out.": "يتحقق OENOD من أن هاتفك يتحرك أثناء تسجيل حضورك. يتوقف عند تسجيل انصرافك."
  }
 }

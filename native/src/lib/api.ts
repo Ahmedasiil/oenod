@@ -23,6 +23,8 @@ export class ApiError extends Error {
 }
 
 let csrf = '';
+/** 4.9: the current CSRF token, for the Android safety-check service that reports while the app is closed. */
+export const csrfToken = () => csrf;
 let onSignedOut: (() => void) | null = null;
 export const setSignedOutHandler = (fn: () => void) => { onSignedOut = fn; };
 

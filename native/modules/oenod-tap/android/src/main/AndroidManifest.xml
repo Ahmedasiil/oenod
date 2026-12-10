@@ -1,5 +1,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
   <uses-permission android:name="android.permission.NFC" />
+  <!-- 4.9 nmv1 safety check: motion only (steps + movement), shown as "Safety check on" while clocked in. -->
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_HEALTH" />
+  <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />
+  <uses-permission android:name="android.permission.WAKE_LOCK" />
   <uses-feature android:name="android.hardware.nfc.hce" android:required="false" />
   <application>
     <!-- Tap to share: the phone acts as an NFC tag that holds only the public business card link.
@@ -14,5 +19,9 @@
       </intent-filter>
       <meta-data android:name="android.nfc.cardemulation.host_apdu_service" android:resource="@xml/oenod_tap_apdu" />
     </service>
+    <service
+      android:name="expo.modules.oenodtap.SafetyService"
+      android:exported="false"
+      android:foregroundServiceType="health" />
   </application>
 </manifest>
