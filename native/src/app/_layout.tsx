@@ -10,6 +10,7 @@ import { AuthProvider, useAuth } from '../lib/auth';
 import { C } from '../lib/theme';
 import { LangProvider, t } from '../lib/i18n';
 import { stopTracking, syncTracking } from '../lib/geo'; // also registers the location task (Android)
+import { nmvLinkFor, setNmvAskOpener, setNmvNoticeOpener, stopSafety, syncSafety } from '../lib/nmv';
 import { clockLinkFor, syncArrival } from '../lib/arrival'; // 4.6: also registers the arrival task
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
@@ -30,9 +31,13 @@ function Gate() {
   const hasEmployee = !!session?.employee;
   useEffect(() => {
     if (!ready) return;
-    if (!signedIn || !hasEmployee) { stopTracking(); return; }
+    if (!signedIn || !hasEmployee) { stopTracking(); stopSafety(); return; }
     syncTracking();
-    const sub = AppState.addEventListener('change', (st) => { if (st === 'active') syncTracking(); });
+    // 4.9 nmv1 safety check: motion reports while clocked in, and the "Are you OK?" screen when OENOD asks.
+    const openCheck = () => setTimeout(() => router.push('/safety-check' as any), 0);
+    setNmvAskOpener(openCheck); setNmvNoticeOpener(openCheck);
+    syncSafety();
+    const sub = AppState.addEventListener('change', (st) => { if (st === 'active') { syncTracking(); syncSafety(); } });
     return () => sub.remove();
   }, [ready, signedIn, hasEmployee]);
   // 4.6 Arrival alerts: set up today's and tomorrow's workplaces, and open Clock in from a tapped alert or reminder.
@@ -40,10 +45,18 @@ function Gate() {
     if (!ready || !signedIn || !hasEmployee || Platform.OS === 'web') return;
     syncArrival(true);
     const sub = AppState.addEventListener('change', (st) => { if (st === 'active') syncArrival(false); });
-    const go = (r: Notifications.NotificationResponse | null) => { const u = clockLinkFor(r?.notification?.request?.content); if (u) setTimeout(() => router.push(u as any), 0); };
+    const go = (r: Notifications.NotificationResponse | null) => {
+      const c = r?.notification?.request?.content;
+      const s = nmvLinkFor(c);
+      if (s?.app) { setTimeout(() => router.push(s.app as any), 0); syncSafety(); return; }
+      if (s?.web) { setTimeout(() => router.push({ pathname: '/web', params: { path: s.web!, title: t('Safety check') } } as any), 0); return; }
+      const u = clockLinkFor(c); if (u) setTimeout(() => router.push(u as any), 0);
+    };
+    // A safety push that arrives while the app is open: check the server straight away (opens the full screen on "ask").
+    const got = Notifications.addNotificationReceivedListener((n) => { if (nmvLinkFor(n.request.content)) syncSafety(); });
     Notifications.getLastNotificationResponseAsync().then((r) => { if (r && Date.now() - (r.notification?.date || 0) < 10 * 60000) go(r); }).catch(() => {});
     const tap = Notifications.addNotificationResponseReceivedListener(go);
-    return () => { sub.remove(); tap.remove(); };
+    return () => { sub.remove(); tap.remove(); got.remove(); };
   }, [ready, signedIn, hasEmployee]);
   // Business Phone (3.8, iPhone): ring company calls on this phone when the person has a phone seat.
   useEffect(() => {
@@ -86,6 +99,7 @@ function Gate() {
       <Stack.Protected guard={signedIn} redirectTo="/welcome">
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="employee/[id]" options={{ headerShown: true, title: t('Team member'), headerTintColor: C.ink, headerStyle: { backgroundColor: C.dark ? C.bg : '#FFFFFF' }, headerShadowVisible: false }} />
+        <Stack.Screen name="safety-check" options={{ gestureEnabled: true }} />
         <Stack.Screen name="notifications" options={{ headerShown: true, title: t('Notifications'), headerTintColor: C.ink, headerStyle: { backgroundColor: C.dark ? C.bg : '#FFFFFF' }, headerShadowVisible: false }} />
         <Stack.Screen name="timeoff-new" options={{ presentation: 'modal', headerShown: true, title: t('Request time off'), headerTintColor: C.ink, headerStyle: { backgroundColor: C.dark ? C.bg : '#FFFFFF' }, headerShadowVisible: false }} />
         <Stack.Screen name="shift/[id]" options={{ headerShown: true, title: t('Shift'), headerTintColor: C.ink, headerStyle: { backgroundColor: C.dark ? C.bg : '#FFFFFF' }, headerShadowVisible: false }} />

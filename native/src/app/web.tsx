@@ -109,6 +109,8 @@ export const nativeFor = (path: string): string | null => {
   const job = qs.match(/(?:^|&)job=(\d+)/);
   if (job && /^\/(find-jobs|my-jobs)$/.test(p)) return `/jobs/${job[1]}`;
   if (p === '/my-jobs' && /(?:^|&)tab=alerts/.test(qs)) return '/jobs?tab=alerts';
+  // 4.9 nmv1: the person's own "Are you OK?" check is native; the managers' team page stays on the website.
+  if (p === '/safety-check' && /(?:^|&)ask=1/.test(qs)) return '/safety-check';
   for (const [re, to] of NATIVE) { const m = p.match(re); if (m) return to(m); }
   return null;
 };

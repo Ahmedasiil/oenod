@@ -7,6 +7,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { get, post } from '../lib/api';
 import { currentFix, syncTracking, waitForConsent } from '../lib/geo';
+import { syncSafety } from '../lib/nmv';
 import { arrivalOff, clockedIn, setArrival, syncArrival, type ArrivalState } from '../lib/arrival';
 import { t } from '../lib/i18n';
 import { time } from '../lib/format';
@@ -48,6 +49,7 @@ export default function ClockIn() {
       setStage('done');
       if (Platform.OS !== 'web') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
       syncTracking();
+      syncSafety();
     } catch (e: any) {
       if (e?.data?.geo_consent && !retried) { router.push('/geo-consent'); if (await waitForConsent()) return clock(true); }
       const m = String(e?.message || t('OENOD could not clock you in. Try again.'));
