@@ -73,6 +73,10 @@ class OenodTapModule : Module() {
 
     /** Stop sharing (called when the card screen closes). */
     Function("stop") { CardTagService.setUrl(ctx, null) }
+
+    /** 4.9 nmv1: the "Safety check on" notice that keeps motion reports running while clocked in. */
+    Function("safetyStart") { title: String, body: String, base: String, csrf: String, lang: String -> SafetyService.start(ctx.applicationContext, title, body, base, csrf, lang) }
+    Function("safetyStop") { SafetyService.stop(ctx.applicationContext) }
   }
 }
 

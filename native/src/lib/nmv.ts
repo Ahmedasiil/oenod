@@ -3,7 +3,9 @@
 // answer, alerts the managers. This file holds the motion reports and the shared state; screen: app/safety-check.tsx.
 import { Platform } from 'react-native';
 import { Accelerometer, Pedometer } from 'expo-sensors';
-import { get, post } from './api';
+import { BASE, csrfToken, get, post } from './api';
+import { lang, t } from './i18n';
+import { safetyStart, safetyStop } from '../../modules/oenod-tap/src';
 
 export type NmvStatus = 'off' | 'notice' | 'break' | 'paused' | 'nosignal' | 'ok' | 'ask' | 'alert' | 'help';
 export type NmvMe = {
@@ -90,12 +92,28 @@ async function report() {
 
 const watching = (m: NmvMe | null) => !!(m && m.on && m.covered && m.clocked_in && m.notice_ok && !['off', 'notice', 'break'].includes(m.status));
 
+// Android (4.9, Ahmed 12-10): a "Safety check on" notice keeps the reports going while OENOD is closed. The
+// service reports by itself, so the app's own timer stays off while it runs.
+let service = false;
+function serviceOn(on: boolean) {
+  if (Platform.OS !== 'android') return false;
+  if (on) service = safetyStart(t('Safety check on'), t('OENOD checks that your phone moves while you are clocked in. It stops when you clock out.'), BASE, csrfToken(), lang());
+  if (!on && service) { safetyStop(); service = false; }
+  return service;
+}
+
 function loop() {
   if (timer) clearTimeout(timer);
   timer = null;
-  if (!watching(me)) { stopSensors(); return; }
-  startSensors();
+  if (!watching(me)) { stopSensors(); serviceOn(false); return; }
   const every = me && URGENT.includes(me.status) ? 15 : 60;
+  if (serviceOn(true)) {
+    // The service reports; while OENOD is on screen, the app only checks the status (opens "Are you OK?").
+    stopSensors();
+    timer = setTimeout(async () => { timer = null; try { take(await get<NmvMe>('/api/nmv/me')); } catch { /* offline */ } loop(); }, every * 1000);
+    return;
+  }
+  startSensors();
   timer = setTimeout(async () => { timer = null; await report(); loop(); }, every * 1000);
 }
 
@@ -107,13 +125,14 @@ export async function syncSafety(): Promise<NmvMe | null> {
   if (watching(m)) {
     if (!sensorsOk) await askMotion();
     startSensors();
+    await new Promise((r) => setTimeout(r, 5000)); // a few seconds of readings first
     await report(); // one fresh report straight away
   }
   loop();
   return me;
 }
 
-export function stopSafety() { if (timer) clearTimeout(timer); timer = null; stopSensors(); me = null; noticeShown = false; emit(); }
+export function stopSafety() { if (timer) clearTimeout(timer); timer = null; stopSensors(); serviceOn(false); me = null; noticeShown = false; emit(); }
 
 async function act(path: string, body?: unknown) { const r = take(await post<NmvMe>(path, body ?? {})); loop(); return r; }
 export const nmvOk = () => act('/api/nmv/ok');
