@@ -2,14 +2,14 @@
   "expo": {
     "name": "OENOD",
     "slug": "oenod",
-    "version": "4.8.0",
+    "version": "4.9.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.oenod.app",
-      "buildNumber": "480",
+      "buildNumber": "490",
       "associatedDomains": [
         "applinks:oenod.com",
         "webcredentials:oenod.com"
@@ -28,7 +28,8 @@
           "UIInterfaceOrientationLandscapeLeft",
           "UIInterfaceOrientationLandscapeRight"
         ],
-        "NSSupportsLiveActivities": true
+        "NSSupportsLiveActivities": true,
+        "NSMotionUsageDescription": "OENOD checks that your phone moves while you are clocked in, so someone comes if you get hurt."
       },
       "config": {
         "usesNonExemptEncryption": false
@@ -37,7 +38,7 @@
     },
     "android": {
       "package": "com.oenod.app",
-      "versionCode": 480,
+      "versionCode": 490,
       "adaptiveIcon": {
         "backgroundColor": "#000C58",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -57,7 +58,8 @@
         "FOREGROUND_SERVICE_MICROPHONE",
         "WAKE_LOCK",
         "VIBRATE",
-        "ACCESS_BACKGROUND_LOCATION"
+        "ACCESS_BACKGROUND_LOCATION",
+        "ACTIVITY_RECOGNITION"
       ],
       "predictiveBackGestureEnabled": false,
       "blockedPermissions": [
@@ -276,6 +278,12 @@
         "react-native-document-scanner-plugin",
         {
           "cameraPermission": "OENOD uses the camera to scan documents, receipts and QR badges, and for video meetings."
+        }
+      ],
+      [
+        "expo-sensors",
+        {
+          "motionPermission": "OENOD checks that your phone moves while you are clocked in, so someone comes if you get hurt."
         }
       ]
     ],
