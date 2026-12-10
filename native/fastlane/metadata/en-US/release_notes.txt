@@ -1,2 +1,3 @@
-OENOD 4.8
-- OENOD Scan is now in the app. Scan documents, receipts, ID cards and business cards with your camera. OENOD makes a clean PDF, Ava reads it for you, and receipts can become expenses in one tap.
+OENOD 4.9
+- OENOD Scan is now in the app: scan documents and receipts, Ava reads them, and receipts become expenses in one tap.
+- New safety check: if your company turns it on, OENOD checks that your phone moves while you are clocked in and asks if you are OK, so someone comes if you get hurt.
