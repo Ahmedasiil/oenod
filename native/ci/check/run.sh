@@ -72,6 +72,29 @@ while IFS=$'\t' read -r -u 3 name kind path; do
 done
 exec 3<&-
 
+# 4.9: no-movement safety check (mock: Lina clocked in, notice not read yet; OENOD asks after the 2nd motion report)
+if [ -n "$SAFETY" ]; then
+  adb shell am force-stop $PKG; adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null; sleep 20; clear_noise
+  c0=$(crashes)
+  for i in 1 2 3 4 5 6; do has "Turn on my safety check" && break; sleep 5; done
+  shot 30-notice; dump; cp u.xml $OUT/shots/30-notice.xml
+  has "Turn on my safety check" && res safety "Notice opens by itself" ok 30-notice || res safety "Notice opens by itself" FAIL 30-notice
+  tap "Turn on my safety check"; sleep 4; EXACT=1 has "Allow" && { EXACT=1 tap "Allow"; sleep 3; }; shot 31-on
+  grep -q "^NMV NOTICE" $OUT/mock.log && res safety "Turn on (notice accepted)" ok 31-on || res safety "Turn on" FAIL 31-on
+  for i in $(seq 1 30); do has "Are you OK?" && break; sleep 5; done
+  shot 32-ask; dump; cp u.xml $OUT/shots/32-ask.xml
+  grep -q "^NMV MOTION.*\"sensor\":\"app\"" $OUT/mock.log && res safety "Motion reports sent" ok - || res safety "Motion reports sent" FAIL -
+  has "Are you OK?" && res safety "Are you OK? full screen" ok 32-ask || res safety "Are you OK? full screen" FAIL 32-ask
+  EXACT=1 tap "I'm OK"; sleep 4; shot 33-ok
+  grep -q "^NMV OK" $OUT/mock.log && ! has "Are you OK?" && res safety "I'm OK closes it" ok 33-ok || res safety "I'm OK closes it" FAIL 33-ok
+  for i in $(seq 1 30); do has "Are you OK?" && break; sleep 5; done
+  shot 34-ask-again; tap "I need help"; sleep 4; shot 35-help
+  grep -q "^NMV HELP" $OUT/mock.log && has "Call 911" && res safety "I need help -> Call 911" ok 35-help || res safety "I need help -> Call 911" FAIL 35-help
+  [ "$(crashes)" = "$c0" ] && alive && res safety "No crash" ok - || res safety "No crash" CRASH -
+  adb logcat -d | grep -E "FATAL EXCEPTION|ReactNativeJS" | tail -200 > $OUT/logcat-safety.txt
+  exit 0
+fi
+
 # 4.8: OENOD Scan opens the phone's document scanner
 if [ -n "$SCAN" ]; then
   launch; for k in 1 2 3; do has "All tools" && break; up; done; tap "All tools"; sleep 4

@@ -15,6 +15,12 @@ const data = {
   '/api/markets/watchlist': { symbols: [], ok: true }, '/api/modules': { modules: [] },
   '/api/scn1': { can_ai: true, total: 2, scans: [{ id: 11, title: 'Receipt – Dec 5, 2026', kind: 'Receipt', dest: 'Expenses', pages: 1, created_at: '2026-12-05 18:20:00', read: true }, { id: 12, title: 'Supplier contract', kind: 'Contract', dest: 'Documents', pages: 3, created_at: '2026-12-04 15:02:00', read: false }] },
 };
+// 4.9 nmv1 safety check demo: Lina is clocked in, has not read the notice; OENOD asks "Are you OK?" after a report.
+if (process.env.SAFETY) sess.employee = { id: 1, first_name: 'Lina', last_name: 'Haddad', job_title: 'Barista' };
+const nmv = { on: true, covered: true, clocked_in: true, status: 'notice', minutes: 20, answer_min: 3, pause_max: 30, notice_ok: false,
+  notice: { version: 1, text: 'Demo Cafe uses the no-movement safety check. While you are clocked in, OENOD checks that your phone moves. If it stays still for 20 minutes, OENOD asks if you are OK. If you do not answer within 3 minutes, your managers are alerted. Nothing is checked after you clock out.' }, history: [] };
+let nmvReports = 0;
+const nmvOut = () => ({ ...nmv, now: Math.floor(Date.now() / 1000) });
 const UA = 'Mozilla/5.0 (Linux; Android 14; Pixel 6) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Mobile Safari/537.36';
 http.createServer((q, r) => {
   const u = q.url.split('?')[0];
@@ -47,6 +53,15 @@ http.createServer((q, r) => {
     if (u === '/api/scn1/scans/13/file') { try { r.writeHead(200, { 'content-type': 'image/jpeg' }); return r.end(require('fs').readFileSync(OUT + '/upload-thumb.jpg')); } catch (e) { return j({}, 404); } }
     if (u === '/api/exp5/item') { console.log('EXPENSE', Buffer.concat(b).toString().slice(0, 400)); return j({ ok: true, id: 501 }); }
     if (q.method === 'PUT' && u === '/api/scn1/scans/13') return j({ scan: { ...(global.lastScan || scan), dest: 'Expenses' } });
+    if (u.startsWith('/api/nmv/')) {
+      const body = Buffer.concat(b).toString();
+      if (u === '/api/nmv/notice') { nmv.notice_ok = true; nmv.status = 'ok'; console.log('NMV NOTICE', body); }
+      if (u === '/api/nmv/motion') { nmvReports++; console.log('NMV MOTION', body); if (nmv.status === 'ok' && nmvReports >= 2) { nmv.status = 'ask'; nmv.asked = Math.floor(Date.now() / 1000); nmv.deadline = nmv.asked + 180; console.log('NMV ASK'); } }
+      if (u === '/api/nmv/ok') { nmv.status = 'ok'; nmvReports = 0; nmv.history.unshift({ at: nmv.asked, outcome: 'ok', answered: Math.floor(Date.now() / 1000) }); console.log('NMV OK'); }
+      if (u === '/api/nmv/help') { nmv.status = 'help'; nmv.since = Math.floor(Date.now() / 1000); console.log('NMV HELP'); }
+      if (u === '/api/nmv/pause') { console.log('NMV PAUSE', body); }
+      return j(nmvOut());
+    }
     if (data[u]) return j(data[u]);
     return j({ error: 'Demo data only' }, 503);
   });
