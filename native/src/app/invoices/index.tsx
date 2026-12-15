@@ -7,12 +7,13 @@ import { date, money } from '../../lib/format';
 import { t } from '../../lib/i18n';
 import { invState, type Inv } from '../../lib/inv';
 import { Card, Chips, Dot, Hero, Item, None, Search, State, Tag, ToolPage } from '../../ui/T1';
+import { useGrow } from '../../lib/useGrow';
 
 type List = { invoices: Inv[]; open: number; overdue: number; paid_30: number; days_to_pay: number | null };
 type F = 'all' | 'unpaid' | 'late' | 'paid' | 'draft' | 'quote';
 
 export default function Invoices() {
-  const d = useLoad(() => get<List>('/api/invoices'));
+  const d = useLoad(() => get<List>('/api/invoices'), [], 'k:/api/invoices');
   const [f, setF] = useState<F>('all');
   const [q, setQ] = useState('');
   const all = d.data?.invoices || [];
@@ -27,6 +28,7 @@ export default function Invoices() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [all, f, q]);
   const x = d.data;
+  const shown = useGrow(list.slice(0, 300));
   return (
     <ToolPage title={t('Invoices')} right="plus" rightLabel={t('New invoice')} onRight={() => router.push('/invoices/new')} refreshing={d.refreshing} onRefresh={d.refresh}>
       {x ? (
@@ -40,7 +42,7 @@ export default function Invoices() {
           <Search value={q} onChange={setQ} placeholder={t('Search number, customer or amount')} />
           <Chips<F> value={f} onChange={setF} items={[['all', t('All'), all.length], ['unpaid', t('Unpaid'), count(isUnpaid)], ['late', t('Late'), count(tests.late)], ['paid', t('Paid'), count(tests.paid)], ['draft', t('Drafts'), count(tests.draft)], ['quote', t('Quotes'), count(tests.quote)]]} />
           <Card>
-            {list.length ? list.slice(0, 300).map((i) => {
+            {list.length ? shown.map((i) => {
               const [s, tone] = invState(i);
               return (
                 <Item key={i.id} onPress={() => router.push(`/invoices/${i.id}`)}

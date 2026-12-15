@@ -14,7 +14,7 @@ type L = { suppliers: Sup[]; orders: PO[]; low_stock: Low[] };
 const tone = (s: string) => (s === 'received' ? 'good' : s === 'sent' ? 'info' : s === 'cancelled' ? 'bad' : 'plain') as 'good' | 'info' | 'bad' | 'plain';
 
 export default function Suppliers() {
-  const d = useLoad(() => get<L>('/api/suppliers'));
+  const d = useLoad(() => get<L>('/api/suppliers'), [], 'k:/api/suppliers');
   const [tab, setTab] = useState<'low' | 'orders' | 'sup'>('low');
   const [ro, setRo] = useState<{ sup: string; qty: Record<number, string> } | null>(null);
   const [ns, setNs] = useState<{ name: string; email: string; phone: string } | null>(null);

@@ -114,6 +114,8 @@ export const nativeFor = (path: string): string | null => {
   for (const [re, to] of NATIVE) { const m = p.match(re); if (m) return to(m); }
   return null;
 };
+/** The address of an OENOD page inside the app. */
+export const webUrl = (route: string) => `${BASE}/?lang=${lang()}&app=1&look=day#${route}`;
 export const openTool = (path: string, title: string) => {
   const n = nativeFor(path);
   if (n) return router.push(n as any);
@@ -123,7 +125,7 @@ export const openTool = (path: string, title: string) => {
 // ap1 (oenod.com 3.8.494+): tells every OENOD page it is inside the phone app, so the page drops the website's own
 // top bar, tabs, menu and rail and shows only the tool, in the app's Midnight look. Runs before the page's own code.
 const APP_MODE = `(function(){try{window.OENOD_APP='${Platform.OS}';sessionStorage.setItem('ap1','1');}catch(e){}})();true;`;
-const BEFORE = IOS_STORE ? APP_MODE + IOS_WEB_GUARD : APP_MODE;
+export const BEFORE = IOS_STORE ? APP_MODE + IOS_WEB_GUARD : APP_MODE;
 // Other websites (a bank, a carrier, a map) open in a sheet over the app with a Done button: you never leave OENOD.
 export const openSheet = (u: string) => WebBrowser.openBrowserAsync(u, {
   presentationStyle: WebBrowser.WebBrowserPresentationStyle.PAGE_SHEET,
@@ -140,9 +142,10 @@ export default function Web() {
   const p = useRef(new Animated.Value(0)).current;
   let route = String(path).startsWith('/') ? String(path) : '/' + path;
   if (IOS_STORE && SALES_ROUTE.test(route)) route = '/';
-  // A new stamp each time the screen opens, so the phone never shows a stale copy of the site.
-  const stamp = useRef(String(Date.now())).current;
-  const url = `${BASE}/?lang=${lang()}&app=1&look=day&v=${stamp}#${route}`;
+  // 5.0 speed: the page itself always comes fresh from oenod.com (it is sent "no-store"), while the website's
+  // scripts and styles are kept on the phone. Every upload gives them a new version stamp, so a changed file is
+  // still fetched at once; an unchanged one opens from the phone instead of downloading ~7 MB again.
+  const url = webUrl(route);
   if (Platform.OS === 'web') { WebBrowser.openBrowserAsync(url); router.back(); return null; }
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
@@ -172,8 +175,8 @@ export default function Web() {
         injectedJavaScriptBeforeContentLoaded={BEFORE}
         injectedJavaScript={IOS_STORE ? IOS_WEB_GUARD : undefined}
         sharedCookiesEnabled
-        cacheEnabled={false}
-        cacheMode="LOAD_NO_CACHE"
+        cacheEnabled
+        cacheMode="LOAD_DEFAULT"
         allowsFullscreenVideo
         javaScriptCanOpenWindowsAutomatically={false}
         thirdPartyCookiesEnabled

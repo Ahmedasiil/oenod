@@ -10,7 +10,7 @@ import { Btn, Card, Dot, Hero, Item, None, State, Tag, ToolPage, useBusy } from 
 type R = { id: number; title: string; template: string; share_token: string | null; updated_at: string };
 
 export default function Resumes() {
-  const d = useLoad(() => get<{ resumes: R[] }>('/api/me/resumes'));
+  const d = useLoad(() => get<{ resumes: R[] }>('/api/me/resumes'), [], 'k:/api/me/resumes');
   const { busy, run } = useBusy();
   const x = d.data;
   const make = () => run('new', async () => { const r = await post<{ id: number }>('/api/me/resumes', { title: t('My résumé'), template: 'classic', data: {} }); router.push(`/resume/${r.id}`); });

@@ -19,7 +19,7 @@ const stTone = (s: string) => (s === 'sent' ? 'good' : s === 'scheduled' ? 'info
 const stWord = (s: string) => (s === 'sent' ? t('Sent') : s === 'scheduled' ? t('Scheduled') : t('Draft'));
 
 export default function Marketing() {
-  const d = useLoad(() => get<L>('/api/campaigns'));
+  const d = useLoad(() => get<L>('/api/campaigns'), [], 'k:/api/campaigns');
   const [st, setSt] = useState<St>('all');
   const [nw, setNw] = useState<{ goal: string; tone: string; audience: string; name: string; subject: string; preheader: string; blocks: Blk[] } | null>(null);
   const [open, setOpen] = useState<Full | null>(null);
