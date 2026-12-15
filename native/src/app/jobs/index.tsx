@@ -40,8 +40,8 @@ export default function Jobs() {
     return a.toString();
   };
   const m = useLoad(() => { setMore([]); return get<Market>(`/api/market/jobs?${qs()}`); }, [q, cat, type, near?.lat, near?.lng, radius, sort, pay, remote]);
-  const mine = useLoad(() => get<Mine>('/api/me/jobs'));
-  const al = useLoad(() => get<Alerts>('/api/jm4/me'));
+  const mine = useLoad(() => get<Mine>('/api/me/jobs'), [], 'k:/api/me/jobs');
+  const al = useLoad(() => get<Alerts>('/api/jm4/me'), [], 'k:/api/jm4/me');
   const { busy, run } = useBusy();
   const [opts, setOpts] = useState(false);
   const [ed, setEd] = useState<AEd | null>(null);

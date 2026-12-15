@@ -6,6 +6,7 @@ import { useLoad } from '../../lib/useLoad';
 import { money, time, day } from '../../lib/format';
 import { t } from '../../lib/i18n';
 import { Btn, Card, Chips, Dot, Hero, Item, None, Search, State, Tag, ToolPage, plusDays, ymd } from '../../ui/T1';
+import { useGrow } from '../../lib/useGrow';
 
 export type Sale = { id: number; number: number; total: number; subtotal: number; tax: number; tip: number; discount: number; payment_method: string; status: string; created_at: string;
   customer: string | null; cashier: string | null; location: string | null; items: number; refund_reason?: string | null };
@@ -24,6 +25,7 @@ export default function Sales() {
     return (x?.sales || []).filter((v) => !s || `#${v.number} ${v.customer || ''} ${v.cashier || ''} ${v.total}`.toLowerCase().includes(s));
   }, [x, q]);
   const top = x ? Object.entries(x.by_method).sort((a, b) => b[1] - a[1])[0] : null;
+  const shown = useGrow(list.slice(0, 400));
   return (
     <ToolPage title={t('Sales')} right="plus" rightLabel={t('New sale')} onRight={() => router.push('/register')} refreshing={d.refreshing} onRefresh={d.refresh}>
       <Chips<R> value={r} onChange={setR} items={[['today', t('Today')], ['week', t('7 days')], ['month', t('30 days')]]} />
@@ -36,7 +38,7 @@ export default function Sales() {
           <Btn text={t('Ring up a sale')} icon="cart" onPress={() => router.push('/register')} />
           <Search value={q} onChange={setQ} placeholder={t('Search sale number, customer or amount')} />
           <Card>
-            {list.length ? list.slice(0, 400).map((v) => (
+            {list.length ? shown.map((v) => (
               <Item key={v.id} onPress={() => router.push(`/sales/${v.id}`)} left={<Dot icon={v.payment_method === 'cash' ? 'cash' : 'wallet'} tone={v.status === 'refunded' ? 'bad' : 'dk'} />}
                 title={`#${v.number}${v.customer ? ' · ' + v.customer : ''}`} sub={[`${day(v.created_at)} ${time(v.created_at)}`, payWord(v.payment_method), t('{n} items', { n: v.items })].join(' · ')}
                 right={money(v.total, 2)} rightSub={v.status === 'refunded' ? <Tag text={t('Refunded')} tone="bad" /> : undefined} />

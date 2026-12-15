@@ -14,7 +14,7 @@ type Tx = { id: number; account: string; txn_date: string; description: string; 
 type St = 'new' | 'done' | 'excluded';
 
 export default function Banking() {
-  const o = useLoad(() => get<O>('/api/bank'));
+  const o = useLoad(() => get<O>('/api/bank'), [], 'k:/api/bank');
   const [st, setSt] = useState<St>('new');
   const [q, setQ] = useState('');
   const l = useLoad(() => get<{ txns: Tx[] }>(`/api/bank/txns?status=${st}`), [st]);

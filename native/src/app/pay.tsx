@@ -20,7 +20,7 @@ type Pay = {
 const n = (v: unknown) => Number(v || 0);
 
 export default function PayScreen() {
-  const d = useLoad(() => get<Pay>('/api/me/pay'));
+  const d = useLoad(() => get<Pay>('/api/me/pay'), [], 'k:/api/me/pay');
   const x = d.data;
   const bk = useLoad(() => get<{ bank: { holder: string; institution: string | null; transit: string | null; routing: string | null; last4: string; kind: string; bank_status: string } | null; country: string }>('/api/me/bank').catch(() => null));
   const t4 = useLoad(() => get<{ years: number[]; employee_id?: number }>('/api/me/t4').catch(() => ({ years: [] as number[], employee_id: undefined as number | undefined })));

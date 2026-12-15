@@ -14,7 +14,7 @@ type Imp = { window: { title: string; day_text: string }; shifts: { name: string
 type K = 'close_early' | 'closed_day' | 'late_open';
 
 export default function Storm() {
-  const d = useLoad(() => get<H>('/api/storm'));
+  const d = useLoad(() => get<H>('/api/storm'), [], 'k:/api/storm');
   const [pl, setPl] = useState<{ kind: K; day: string; from: string; until: string; reason: string } | null>(null);
   const [imp, setImp] = useState<Imp | null>(null);
   const [msg, setMsg] = useState({ customers: '', staff: '' });
