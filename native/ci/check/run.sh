@@ -23,6 +23,40 @@ launch(){ adb shell am force-stop $PKG; adb shell monkey -p $PKG -c android.inte
 echo -e "where\tbutton\tresult\tshot" > $OUT/results.tsv
 res(){ echo -e "$1\t$2\t$3\t$4" >> $OUT/results.tsv; }
 
+# 5.0 speed check: time from tapping the OENOD icon to Home with numbers, three opens in a row (first = fresh install),
+# then the same website tool opened twice, counting how many website files the phone downloads each time.
+if [ -n "$SPEED" ]; then
+  adb logcat -c
+  stamp(){ date +%s.%N; }
+  for run in 1 2 3; do
+    adb shell am force-stop $PKG; sleep 3
+    t0=$(stamp); adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null
+    ui=""; num=""
+    for i in $(seq 1 60); do
+      dump
+      [ -z "$ui" ] && EXACT=1 python3 ui.py u.xml "Home" >/dev/null && ui=$(python3 -c "print(round($(stamp)-$t0,1))")
+      python3 ui.py u.xml "1,840" >/dev/null && { num=$(python3 -c "print(round($(stamp)-$t0,1))"); break; }
+      EXACT=1 has "Allow" && EXACT=1 tap "Allow"
+    done
+    shot 90-launch-$run
+    res speed "Open $run: Home shows (s)" "${ui:-none}" 90-launch-$run
+    res speed "Open $run: numbers show (s)" "${num:-none}" 90-launch-$run
+    sleep 12
+  done
+  for run in 1 2; do
+    a=$(grep -c "^PAGE GET /assets" $OUT/mock.log)
+    t0=$(stamp); adb shell am start -W -a android.intent.action.VIEW -d "oenod://web?path=%2Fgift-cards&title=Gift%20cards" $PKG >/dev/null 2>&1
+    sleep 20; shot 91-web-$run
+    b=$(grep -c "^PAGE GET /assets" $OUT/mock.log)
+    res speed "Website tool open $run: files downloaded" "$((b-a))" 91-web-$run
+    adb shell input keyevent BACK; sleep 4
+  done
+  grep -c "^API" $OUT/mock.log > $OUT/api-count.txt
+  adb logcat -d | grep -E "FATAL EXCEPTION|ReactNativeJS" | tail -200 > $OUT/logcat-speed.txt
+  [ "$(adb logcat -d | grep -cE "FATAL EXCEPTION")" = "0" ] && res speed "No crash" ok - || res speed "No crash" CRASH -
+  [ -z "$ONLY" ] && exit 0
+fi
+
 adb logcat -c
 launch; sleep 20
 shot 00-home-light

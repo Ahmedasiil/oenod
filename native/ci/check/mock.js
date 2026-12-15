@@ -34,7 +34,7 @@ http.createServer((q, r) => {
     up.on('error', (e) => { r.writeHead(502); r.end(String(e)); }); up.end();
     return;
   }
-  let b = []; q.on('data', (c) => b.push(c)); q.on('end', () => {
+  let b = []; q.on('data', (c) => b.push(c)); q.on('end', () => setTimeout(() => {
     console.log('API', q.method, q.url);
     const OUT = process.env.GITHUB_WORKSPACE ? process.env.GITHUB_WORKSPACE + '/out' : '.';
     const scan = { id: 13, title: 'Receipt', kind: 'Receipt', dest: 'Expenses', pages: 1, created_at: '2026-12-06 07:00:00', read: false, pdf_file_id: 99, summary: '' };
@@ -64,5 +64,5 @@ http.createServer((q, r) => {
     }
     if (data[u]) return j(data[u]);
     return j({ error: 'Demo data only' }, 503);
-  });
+  }, Number(process.env.DELAY || 0))); // DELAY: a phone network's wait on every API answer (speed check)
 }).listen(8747, () => console.log('mock up'));
