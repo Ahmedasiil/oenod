@@ -13,6 +13,7 @@ import { t } from '../lib/i18n';
 import { openTool } from '../app/web';
 import { Icon, type IconName } from './Icon';
 import { V, FH, lift } from './M6';
+import { StartHere, VideoShelf } from './SalesTrain';
 import { Card, Dot, Hero, Item, None, State, Tag, ToolPage } from './T1';
 
 export type SalesMe = {
@@ -104,6 +105,8 @@ export function SalesBody({ d, home }: { d: ReturnType<typeof useSalesMe>; home?
             note={pipeline > 0 ? t('{m} more from the deals you are working on now', { m: money(pipeline) }) : t('Send a quote to start earning')} noteGood={pipeline > 0}
             stats={[[t('On hold (30 days)'), money(b?.pending ?? 0)], [t('Waiting on customers'), money(waitTotal)], [t('Paid this year'), money(b?.paid_year ?? 0)]]} />
 
+          <StartHere name={(x.me.cardName || x.me.n).split(' ')[0]} />
+
           {/* Tools: big tiles, 4 across on a tablet. */}
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
             {TOOLS.map(([icon, title, sub, path]) => (
@@ -117,6 +120,8 @@ export function SalesBody({ d, home }: { d: ReturnType<typeof useSalesMe>; home?
               </Pressable>
             ))}
           </View>
+
+          <VideoShelf />
 
           {wem ? (
             <Card title={t('My OENOD email')}>
