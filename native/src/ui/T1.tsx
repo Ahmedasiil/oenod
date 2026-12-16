@@ -13,8 +13,8 @@ import { t } from '../lib/i18n';
 
 /** Whole tool page (4.1 Meet look): navy band with back + big white title, then the page on a white sheet that
  *  rises over the band with rounded corners. Pull to refresh. */
-export function ToolPage({ title, sub, right, rightLabel, onRight, refreshing, onRefresh, children, foot = true }: {
-  title: string; sub?: string; right?: IconName; rightLabel?: string; onRight?: () => void; refreshing?: boolean; onRefresh?: () => void; children: React.ReactNode; foot?: boolean;
+export function ToolPage({ title, sub, right, rightLabel, onRight, refreshing, onRefresh, children, foot = true, noBack }: {
+  noBack?: boolean; title: string; sub?: string; right?: IconName; rightLabel?: string; onRight?: () => void; refreshing?: boolean; onRefresh?: () => void; children: React.ReactNode; foot?: boolean;
 }) {
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
@@ -26,7 +26,7 @@ export function ToolPage({ title, sub, right, rightLabel, onRight, refreshing, o
         contentContainerStyle={{ paddingBottom: 0 }}>
         <Band pad={52} style={{ paddingTop: insets.top + 8 }}>
           <View style={{ width: '100%', maxWidth: 760, alignSelf: 'center' }}>
-            <BandTop right={right} rightLabel={rightLabel || title} onRight={onRight} />
+            <BandTop right={right} rightLabel={rightLabel || title} onRight={onRight} noBack={noBack} />
             <Text style={{ color: '#FFFFFF', fontSize: 34, fontWeight: '800', letterSpacing: -0.8, marginTop: 18 }} numberOfLines={2} adjustsFontSizeToFit accessibilityRole="header">{title}</Text>
             {sub ? <Text style={{ color: H.soft, fontSize: 14.5, marginTop: 4, lineHeight: 20 }} numberOfLines={2}>{sub}</Text> : null}
           </View>
@@ -43,12 +43,12 @@ export function ToolPage({ title, sub, right, rightLabel, onRight, refreshing, o
 }
 
 /** Top row inside a navy band: glass back button left, optional glass button right. */
-export function BandTop({ right, rightLabel, onRight, onBack }: { right?: IconName; rightLabel?: string; onRight?: () => void; onBack?: () => void }) {
+export function BandTop({ right, rightLabel, onRight, onBack, noBack }: { right?: IconName; rightLabel?: string; onRight?: () => void; onBack?: () => void; noBack?: boolean }) {
   const back = onBack || (() => (router.canGoBack() ? router.back() : router.replace('/')));
   const glass = { width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.12)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.16)' } as ViewStyle;
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44 }}>
-      <Pressable onPress={back} style={glass} accessibilityRole="button" accessibilityLabel={t('Back')} hitSlop={6}><Icon name="back" size={18} color="#FFFFFF" duo={false} /></Pressable>
+      {noBack ? <View /> : <Pressable onPress={back} style={glass} accessibilityRole="button" accessibilityLabel={t('Back')} hitSlop={6}><Icon name="back" size={18} color="#FFFFFF" duo={false} /></Pressable>}
       {right ? <Pressable onPress={onRight} style={glass} accessibilityRole="button" accessibilityLabel={rightLabel} hitSlop={6}><Icon name={right} size={18} color="#FFFFFF" duo={false} /></Pressable> : null}
     </View>
   );
