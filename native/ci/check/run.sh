@@ -30,6 +30,7 @@ if [ -n "$SALES" ]; then
   has "OENOD Sales" && res sales "Rep opens into OENOD Sales" ok 40-sales-phone || res sales "Rep opens into OENOD Sales" FAIL 40-sales-phone
   has "You earn" && res sales "Deals show what you earn" ok 40-sales-phone || { up; up; has "You earn" && res sales "Deals show what you earn" ok 41-sales-phone-2 || res sales "Deals show what you earn" FAIL 41-sales-phone-2; }
   for k in 1 2 3; do up; shot 4$((k+1))-sales-phone-$k; done
+  has "jordan.lee@oenod.com" && has "Set up on my phone" && res sales "My OENOD email card" ok 44-sales-phone-3 || { up; has "Set up on my phone" && res sales "My OENOD email card" ok - || res sales "My OENOD email card" "NOT FOUND" -; }
   launch; sleep 12
   if tap "New quote"; then sleep 15; shot 45-new-quote; alive && res sales "New quote opens" ok 45-new-quote || res sales "New quote opens" CRASH 45-new-quote; adb shell input keyevent BACK; sleep 4; else res sales "New quote" "NOT FOUND" -; fi
   launch; sleep 10; for k in 1 2; do up; done

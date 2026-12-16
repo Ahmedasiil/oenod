@@ -21,7 +21,7 @@ if (process.env.SALES) {
   sess.user = { id: 9, name: 'Jordan Lee', email: 'jordan@example.test', role: 'member' }; sess.company = null; sess.employee = null;
   const now = new Date(), d0 = now.toISOString().slice(0, 10);
   data['/api/sls1/me'] = { signed: true, rep_link: 'https://oenod.com/?rep=JL7Q2', rules: { t1: 20, t2: 25, t3: 30, t2at: 1500, t3at: 4000, yearBonus: 5 },
-    me: { id: 4, n: 'Jordan Lee', cardName: 'Jordan Lee', a: 'Edmonton', role: 'lead', st: 'Active', mrr: 640, won: 3, rate_pct: null, code: 'JL7Q2', balances: { earned: 1287.4, pending: 412.5, available: 874.9, paid: 2210, paid_year: 2210 } },
+    me: { id: 4, n: 'Jordan Lee', cardName: 'Jordan Lee', a: 'Edmonton', role: 'lead', st: 'Active', mrr: 640, won: 3, rate_pct: null, code: 'JL7Q2', wem: 'jordan.lee@oenod.com', balances: { earned: 1287.4, pending: 412.5, available: 874.9, paid: 2210, paid_year: 2210 } },
     quotes: [
       { id: 31, rep_id: 4, cust: 'Sunset Pizza', term: 'y', monthly: 189, first_year: 2268, pct: 10, free: 0, status: 'opened', expires_at: '2026-12-29', created_at: d0 + ' 10:00:00' },
       { id: 32, rep_id: 4, cust: 'Northgate Dental', term: 'yp', monthly: 342, first_year: 3420, pct: 0, free: 2, status: 'signed', created_at: d0 + ' 09:00:00' },

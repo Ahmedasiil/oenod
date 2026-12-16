@@ -2,9 +2,10 @@
 // section: what they have earned, what each deal they are working on will pay them, today's visits, and their tools.
 // Data: GET /api/sls1/me and /api/sls1/visits (same as oenod.com #/sales-team). Bigger tools open that page in the app.
 import React, { useMemo } from 'react';
-import { Pressable, Share, Text, View, useWindowDimensions } from 'react-native';
+import { Alert, Linking, Pressable, Share, Text, View, useWindowDimensions } from 'react-native';
+import * as WebBrowser from 'expo-web-browser';
 import * as Haptics from 'expo-haptics';
-import { get } from '../lib/api';
+import { get, post } from '../lib/api';
 import { useLoad } from '../lib/useLoad';
 import { date, money } from '../lib/format';
 import { t } from '../lib/i18n';
@@ -14,7 +15,7 @@ import { V, FH, lift } from './M6';
 import { Card, Dot, Hero, Item, None, State, Tag, ToolPage } from './T1';
 
 export type SalesMe = {
-  me: { id: number; n: string; cardName?: string; a: string; role: 'rep' | 'lead' | 'mgr'; st: string; mrr: number; won: number; rate_pct: number | null; code: string;
+  me: { id: number; n: string; cardName?: string; a: string; role: 'rep' | 'lead' | 'mgr'; st: string; mrr: number; won: number; rate_pct: number | null; code: string; wem?: string | null;
     balances?: { earned: number; pending: number; available: number; paid: number; paid_year: number } };
   rules: Record<string, number | string>;
   signed: boolean;
@@ -74,6 +75,16 @@ export function SalesBody({ d }: { d: ReturnType<typeof useSalesMe> }) {
   const b = x?.me.balances;
   const roleName = x ? ({ rep: t('Sales representative'), lead: t('City team lead'), mgr: t('Sales manager') } as const)[x.me.role] : '';
 
+  const wem = x?.me.wem || null;
+  const openMail = () => { Haptics.selectionAsync().catch(() => {}); WebBrowser.openBrowserAsync('https://webmail.oenod.com').catch(() => Linking.openURL('https://webmail.oenod.com')); };
+  const phoneSetup = async () => {
+    Haptics.selectionAsync().catch(() => {});
+    try {
+      const r = await post<{ url?: string }>('/api/sls1/me/workmail/phone', {});
+      if (r?.url) Linking.openURL(r.url); else throw new Error('');
+    } catch { Alert.alert(t('Set up on my phone'), t('Please try again in a minute.')); }
+  };
+
   const shareLink = () => { if (x?.rep_link) Share.share({ message: x.rep_link }).catch(() => {}); };
 
   return (
@@ -104,6 +115,14 @@ export function SalesBody({ d }: { d: ReturnType<typeof useSalesMe> }) {
               </Pressable>
             ))}
           </View>
+
+          {wem ? (
+            <Card title={t('My OENOD email')}>
+              <Item left={<Dot icon="mail" tone="nv" />} title={wem} sub={t('Your work email. Use it for every customer.')} />
+              <Item left={<Dot icon="globe" tone="dk" />} title={t('Open my inbox')} sub={t('Read and send OENOD email right here')} onPress={openMail} right="›" />
+              <Item left={<Dot icon="phone" tone="dk" />} title={t('Set up on my phone')} sub={t('Adds it to the Mail app on iPhone or Android, step by step')} onPress={phoneSetup} right="›" />
+            </Card>
+          ) : null}
 
           <Card title={t('Deals you are working on')} right={mine.length ? t('All deals') : undefined} onRight={() => open('/sales-team?tab=deals', t('Deals & invoices'))}>
             {deals.length ? deals.slice(0, 12).map((q) => {
