@@ -130,7 +130,7 @@ function Gate() {
         <Stack.Screen name="register" options={{ contentStyle: { backgroundColor: '#0A0B10' } }} />
         <Stack.Screen name="products" options={{ contentStyle: { backgroundColor: '#0A0B10' } }} />
         <Stack.Screen name="reports" options={{ contentStyle: { backgroundColor: '#0A0B10' } }} />
-        <Stack.Screen name="sales" options={{ contentStyle: { backgroundColor: '#0A0B10' } }} />
+        <Stack.Screen name="rep" options={{ contentStyle: { backgroundColor: '#0A0B10' } }} />
         <Stack.Screen name="chat/index" options={{ contentStyle: { backgroundColor: '#0A0B10' } }} />
         <Stack.Screen name="chat/[id]" options={{ contentStyle: { backgroundColor: '#0A0B10' } }} />
         <Stack.Screen name="reviews" options={{ contentStyle: { backgroundColor: '#0A0B10' } }} />
