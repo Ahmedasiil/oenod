@@ -4,6 +4,7 @@
 import React, { useMemo } from 'react';
 import { Alert, Linking, Pressable, Share, Text, View, useWindowDimensions } from 'react-native';
 import * as WebBrowser from 'expo-web-browser';
+import { router } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { get, post } from '../lib/api';
 import { useLoad } from '../lib/useLoad';
@@ -15,7 +16,7 @@ import { V, FH, lift } from './M6';
 import { Card, Dot, Hero, Item, None, State, Tag, ToolPage } from './T1';
 
 export type SalesMe = {
-  me: { id: number; n: string; cardName?: string; a: string; role: 'rep' | 'lead' | 'mgr'; st: string; mrr: number; won: number; rate_pct: number | null; code: string; wem?: string | null;
+  me: { id: number; n: string; cardName?: string; a: string; role: 'rep' | 'lead' | 'mgr'; st: string; mrr: number; won: number; rate_pct: number | null; code: string; wem?: string | null; wmail?: boolean;
     balances?: { earned: number; pending: number; available: number; paid: number; paid_year: number } };
   rules: Record<string, number | string>;
   signed: boolean;
@@ -76,7 +77,7 @@ export function SalesBody({ d }: { d: ReturnType<typeof useSalesMe> }) {
   const roleName = x ? ({ rep: t('Sales representative'), lead: t('City team lead'), mgr: t('Sales manager') } as const)[x.me.role] : '';
 
   const wem = x?.me.wem || null;
-  const openMail = () => { Haptics.selectionAsync().catch(() => {}); WebBrowser.openBrowserAsync('https://webmail.oenod.com').catch(() => Linking.openURL('https://webmail.oenod.com')); };
+  const openMail = () => { Haptics.selectionAsync().catch(() => {}); if (x?.me.wmail) { router.push('/mail' as any); return; } WebBrowser.openBrowserAsync('https://webmail.oenod.com').catch(() => Linking.openURL('https://webmail.oenod.com')); };
   const phoneSetup = async () => {
     Haptics.selectionAsync().catch(() => {});
     try {
