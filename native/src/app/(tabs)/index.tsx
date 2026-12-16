@@ -898,6 +898,6 @@ export default function HomeGate() {
   const sales = useSalesMe();
   const { session } = useAuth();
   // A rep has no company of their own: while we check, show the sales page loading, never an empty business home.
-  if (sales.data?.me || (!session?.company && sales.loading)) return <SalesBody d={sales} />;
+  if (sales.data?.me || (!session?.company && sales.loading)) return <SalesBody d={sales} home />;
   return <Home />;
 }

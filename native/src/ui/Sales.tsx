@@ -59,11 +59,12 @@ export function useSalesMe() {
   return useLoad<SalesMe | null>(() => get<SalesMe>('/api/sls1/me').catch(() => null), [], 'sls1.me');
 }
 
-export function SalesBody({ d }: { d: ReturnType<typeof useSalesMe> }) {
+export function SalesBody({ d, home }: { d: ReturnType<typeof useSalesMe>; home?: boolean }) {
   const x = d.data;
   const v = useLoad<{ visits: Visit[] } | null>(() => (x?.signed ? get<{ visits: Visit[] }>('/api/sls1/visits').catch(() => null) : Promise.resolve(null)), [!!x?.signed], 'sls1.visits');
   const { width } = useWindowDimensions();
   const cols = width >= 700 ? 4 : 2;
+  const tileW = Math.floor((Math.min(width, 760) - 32 - 12 * (cols - 1)) / cols) - 1;
   const open = (path: string, title: string) => { Haptics.selectionAsync().catch(() => {}); openTool(path, title); };
 
   const mine = useMemo(() => (x?.quotes || []).filter((q) => q.rep_id === x?.me.id), [x]);
@@ -90,7 +91,7 @@ export function SalesBody({ d }: { d: ReturnType<typeof useSalesMe> }) {
 
   return (
     <ToolPage title={t('OENOD Sales')} sub={x ? [x.me.cardName || x.me.n, roleName, x.me.a].filter(Boolean).join(' · ') : t('Your deals, your money, your tools')}
-      right="plus" rightLabel={t('New quote')} onRight={() => open('/sales-team?tab=quote', t('New quote'))} refreshing={d.refreshing} onRefresh={() => { d.refresh(); v.reload(); }} foot>
+      right="plus" rightLabel={t('New quote')} onRight={() => open('/sales-team?tab=quote', t('New quote'))} refreshing={d.refreshing} onRefresh={() => { d.refresh(); v.reload(); }} foot noBack={home}>
       <State loading={d.loading && !x} error={!x && !d.loading ? (d.error || t('This account is not part of the OENOD sales team.')) : null} onRetry={d.reload} />
       {x && !x.signed ? (
         <Card title={t('Sign your 2 agreements to start')}>
@@ -107,7 +108,7 @@ export function SalesBody({ d }: { d: ReturnType<typeof useSalesMe> }) {
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
             {TOOLS.map(([icon, title, sub, path]) => (
               <Pressable key={title} onPress={() => open(path, title)} accessibilityRole="button" accessibilityLabel={title}
-                style={({ pressed }) => [{ width: `${(100 - (cols - 1) * 3) / cols}%` as any, flexGrow: 1, borderRadius: 22, padding: 16, gap: 10, backgroundColor: V.surf, borderWidth: 1, borderColor: V.line, opacity: pressed ? 0.75 : 1, transform: [{ scale: pressed ? 0.98 : 1 }] }, lift()]}>
+                style={({ pressed }) => [{ width: tileW, borderRadius: 22, padding: 16, gap: 10, backgroundColor: V.surf, borderWidth: 1, borderColor: V.line, opacity: pressed ? 0.75 : 1, transform: [{ scale: pressed ? 0.98 : 1 }] }, lift()]}>
                 <View style={{ width: 44, height: 44, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: '#1A2FCF' }}><Icon name={icon} size={20} color="#FFFFFF" duo={false} /></View>
                 <View style={{ gap: 2 }}>
                   <Text style={{ color: V.ink, fontSize: 15.5, fontWeight: '700' }} numberOfLines={1}>{t(title)}</Text>
