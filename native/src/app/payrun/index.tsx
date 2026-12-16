@@ -16,7 +16,7 @@ export const runWord = (s: string) => (s === 'draft' ? t('Draft') : s === 'appro
 export const runTone = (s: string) => (s === 'paid' ? 'good' : s === 'approved' ? 'info' : 'warn') as 'good' | 'info' | 'warn';
 
 export default function Payroll() {
-  const d = useLoad(() => get<L>('/api/payroll'));
+  const d = useLoad(() => get<L>('/api/payroll'), [], 'k:/api/payroll');
   const [tab, setTab] = useState<'next' | 'past'>('next');
   const [nw, setNw] = useState<{ from: string; to: string; pay: string } | null>(null);
   const [err, setErr] = useState('');

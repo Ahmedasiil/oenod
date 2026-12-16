@@ -7,6 +7,7 @@ import { date, money } from '../../lib/format';
 import { t } from '../../lib/i18n';
 import { Av } from '../../ui/M6';
 import { Btn, Card, Chips, Hero, In, Item, None, Search, Sheet, State, Tag, ToolPage, useBusy } from '../../ui/T1';
+import { useGrow } from '../../lib/useGrow';
 
 export type Cu = { id: number; name: string; email: string | null; phone: string | null; organization: string | null; tags: string | null; visits: number; lifetime: number;
   last_visit: string | null; balance: number | null; overdue: number | null; segment: string };
@@ -14,7 +15,7 @@ type L = { customers: Cu[]; segments: Record<string, number>; labels: Record<str
 export const segTone = (s: string) => (s === 'vip' ? 'info' : s === 'at_risk' ? 'warn' : s === 'lost' ? 'bad' : s === 'new' ? 'good' : 'plain') as 'info' | 'warn' | 'bad' | 'good' | 'plain';
 
 export default function Customers() {
-  const d = useLoad(() => get<L>('/api/customers'));
+  const d = useLoad(() => get<L>('/api/customers'), [], 'k:/api/customers');
   const [seg, setSeg] = useState('');
   const [q, setQ] = useState('');
   const [add, setAdd] = useState(false);
@@ -33,6 +34,7 @@ export default function Customers() {
       setAdd(false); setF({ name: '', email: '', phone: '', organization: '' }); router.push(`/customers/${r.id}`);
     });
   };
+  const shown = useGrow(list.slice(0, 400));
   return (
     <ToolPage title={t('Customers')} right="plus" rightLabel={t('New customer')} onRight={() => { setErr(''); setAdd(true); }} refreshing={d.refreshing} onRefresh={d.refresh}>
       {x ? <Hero id="cuh" label={t('Customers')} value={String(x.totals.customers)} note={t('{p}% come back again', { p: x.totals.repeat_rate })}
@@ -43,7 +45,7 @@ export default function Customers() {
           <Search value={q} onChange={setQ} placeholder={t('Search name, email, phone or tag')} />
           <Chips<string> value={seg} onChange={setSeg} items={[['', t('All'), x.customers.length], ...Object.entries(x.labels).filter(([k]) => x.segments[k]).map(([k, l]) => [k, t(l), x.segments[k]] as [string, string, number])]} />
           <Card>
-            {list.length ? list.slice(0, 400).map((c) => (
+            {list.length ? shown.map((c) => (
               <Item key={c.id} onPress={() => router.push(`/customers/${c.id}`)} left={<Av name={c.name} size={42} />}
                 title={c.name} sub={[c.organization, c.last_visit ? t('Last visit {d}', { d: date(String(c.last_visit).slice(0, 10)) }) : c.email || c.phone].filter(Boolean).join(' · ')}
                 right={money(c.lifetime)} rightSub={c.overdue ? <Tag text={t('Owes {m}', { m: money(c.balance || 0) })} tone="bad" /> : <Tag text={t(x.labels[c.segment] || c.segment)} tone={segTone(c.segment)} />} />

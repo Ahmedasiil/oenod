@@ -23,8 +23,8 @@ const stText = (s: string) => ({ submitted: t('Waiting'), approved: t('Approved'
 const num = (s: string) => Number(String(s).replace(',', '.')) || 0;
 
 export default function Expenses() {
-  const h = useLoad(() => get<Home>('/api/exp5'));
-  const l = useLoad(() => get<{ rows: Ex[] }>('/api/exp5/list'));
+  const h = useLoad(() => get<Home>('/api/exp5'), [], 'k:/api/exp5');
+  const l = useLoad(() => get<{ rows: Ex[] }>('/api/exp5/list'), [], 'k:/api/exp5/list');
   const mgr = !!h.data?.mgr;
   const ap = useLoad(() => (mgr ? get<{ rows: Ex[] }>('/api/exp5/approvals') : Promise.resolve({ rows: [] as Ex[] })), [mgr]);
   const [f, setF] = useState<F>('all');

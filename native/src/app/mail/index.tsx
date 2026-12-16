@@ -18,7 +18,7 @@ type Box = 'priority' | 'unread' | 'starred' | 'waiting' | 'customers' | 'money'
 export const when = (at?: string) => (!at ? '' : dayKey(at) === todayKey() ? time(at) : day(at));
 
 export default function Mail() {
-  const h = useLoad(() => get<Home>('/api/mail/home'));
+  const h = useLoad(() => get<Home>('/api/mail/home'), [], 'k:/api/mail/home');
   const [box, setBox] = useState<Box>('priority');
   const [q, setQ] = useState('');
   const [sq, setSq] = useState('');

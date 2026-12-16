@@ -48,7 +48,7 @@ function ReqCard({ r, canDecide, mine, onDone }: { r: Req; canDecide: boolean; m
 
 export default function TimeOff() {
   const { isManager, session } = useAuth();
-  const d = useLoad(() => get<{ requests: Req[] }>('/api/timeoff'));
+  const d = useLoad(() => get<{ requests: Req[] }>('/api/timeoff'), [], 'timeoff');
   const me = session?.employee?.id;
   const all = d.data?.requests || [];
   const mine = all.filter((r) => r.employee_id === me);
