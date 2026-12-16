@@ -39,7 +39,7 @@ const REASON: Record<string, string> = { receive: 'Received', sale: 'Sold', adju
 const blank: Form = { name: '', sku: '', category: '', unit: '', bin: '', cost: '', price: '', reorder_level: '', max_qty: '', lead_days: '', supplier_id: '', stock_set: '' };
 
 export default function Inventory() {
-  const d = useLoad(() => get<H>('/api/inv7'), [], 'k:/api/inv7');
+  const d = useLoad(() => get<H>('/api/inv7'));
   const [tab, setTab] = useState<Tab>('items');
   const [f, setF] = useState<F>('all');
   const [q, setQ] = useState('');

@@ -22,7 +22,6 @@ import Constants from 'expo-constants';
 import { stopPhone, syncPhone } from '../lib/phone';
 import { loadSeasonSwitch } from '../lib/season';
 import { startSeasonIcon } from '../lib/seasonIcon';
-import { WebWarm } from '../ui/WebWarm';
 
 function Gate() {
   const { ready, session } = useAuth();
@@ -95,8 +94,6 @@ function Gate() {
   }, [ready, signedIn]);
   if (!ready) return <Splash />;
   return (
-    <>
-    {signedIn ? <WebWarm /> : null}
     <Stack screenOptions={{ headerShown: false, animation: 'slide_from_right', contentStyle: { backgroundColor: C.bg }, headerBackButtonDisplayMode: 'minimal', headerTitleStyle: { fontWeight: '800', fontSize: 17 } }}>
       {/* 4.3: signed out, any app screen goes to the welcome screen (not the first page in the folder). */}
       <Stack.Protected guard={signedIn} redirectTo="/welcome">
@@ -186,7 +183,6 @@ function Gate() {
       <Stack.Screen name="guest" options={{ contentStyle: { backgroundColor: '#050B24' } }} />
       <Stack.Screen name="m/[code]" options={{ contentStyle: { backgroundColor: '#050B24' } }} />
     </Stack>
-    </>
   );
 }
 

@@ -46,8 +46,8 @@ export default function MeetTab() {
   const insets = useSafeAreaInsets();
   const { session, isManager } = useAuth();
   const me = session?.user?.name || '';
-  const up = useLoad(() => get<{ meetings: Meeting[] }>('/api/meetings'), [], 'meetings');
-  const past = useLoad(() => get<{ meetings: Meeting[] }>('/api/meetings?scope=past').catch(() => ({ meetings: [] as Meeting[] })), [], 'meetings.past');
+  const up = useLoad(() => get<{ meetings: Meeting[] }>('/api/meetings'));
+  const past = useLoad(() => get<{ meetings: Meeting[] }>('/api/meetings?scope=past').catch(() => ({ meetings: [] as Meeting[] })));
   const [sheet, setSheet] = useState<SheetState>(null);
   const [busy, setBusy] = useState('');
   const [err, setErr] = useState('');

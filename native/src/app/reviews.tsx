@@ -14,7 +14,7 @@ type F = 'all' | 'open' | 'low' | 'done';
 const starLine = (n: number) => '★★★★★'.slice(0, Math.max(0, Math.round(n))) + '☆☆☆☆☆'.slice(0, 5 - Math.max(0, Math.round(n)));
 
 export default function Reviews() {
-  const d = useLoad(() => get<D>('/api/reviews'), [], 'k:/api/reviews');
+  const d = useLoad(() => get<D>('/api/reviews'));
   const [f, setF] = useState<F>('open');
   const [open, setOpen] = useState<Rv | null>(null);
   const [text, setText] = useState('');

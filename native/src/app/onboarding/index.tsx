@@ -19,7 +19,7 @@ type H = { first_name: string; last_name: string; email: string; phone: string; 
 const offerWord = (s: string) => ({ sent: t('Sent'), viewed: t('Opened'), signed: t('Signed'), declined: t('Declined'), cancelled: t('Cancelled'), expired: t('Expired') } as Record<string, string>)[s] || s;
 
 export default function Onboarding() {
-  const d = useLoad(() => get<D>('/api/ob7/board'), [], 'k:/api/ob7/board');
+  const d = useLoad(() => get<D>('/api/ob7/board'));
   const fl = useLoad(() => get<{ flows: Fl[] }>('/api/flows').catch(() => ({ flows: [] as Fl[] })));
   const op = useLoad(() => get<Opt>('/api/ob7/hire/options').catch(() => null as Opt | null));
   const [tab, setTab] = useState<'starting' | 'all' | 'leaving'>('starting');

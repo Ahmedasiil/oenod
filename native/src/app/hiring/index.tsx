@@ -20,7 +20,7 @@ type JT = 'full_time' | 'part_time' | 'contract' | 'seasonal';
 type JF = { id?: number; title: string; type: JT; pay: string; description: string };
 
 export default function Hiring() {
-  const d = useLoad(() => get<D>('/api/jobs'), [], 'k:/api/jobs');
+  const d = useLoad(() => get<D>('/api/jobs'));
   const [st, setSt] = useState<Stage | 'active'>('active');
   const [q, setQ] = useState('');
   const [jobPick, setJobPick] = useState<number | 0>(0);

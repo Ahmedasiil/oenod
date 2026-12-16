@@ -11,7 +11,7 @@ type L = { settings: { loyalty_rate: number; loyalty_reward_points: number; loya
   gift_cards: { id: number; code: string; balance: number; initial_amount?: number; status: string; customer: string | null }[]; gift_outstanding: number };
 
 export default function Loyalty() {
-  const d = useLoad(() => get<L>('/api/loyalty'), [], 'k:/api/loyalty');
+  const d = useLoad(() => get<L>('/api/loyalty'));
   const [tab, setTab] = useState<'members' | 'gift'>('members');
   const [ed, setEd] = useState<{ rate: string; pts: string; val: string } | null>(null);
   const [err, setErr] = useState('');

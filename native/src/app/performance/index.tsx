@@ -60,7 +60,7 @@ export const goalItem = (g: Goal, onPress: () => void) => (
 export const toGF = (g: Goal): GF => ({ id: g.id, title: g.title, employee_id: g.employee_id, target: g.target != null ? String(g.target) : '', progress: g.progress != null ? String(g.progress) : '', unit: g.unit || '', due_on: g.due_on || '', status: g.status });
 
 export default function Performance() {
-  const d = useLoad(() => get<R>('/api/performance/report'), [], 'k:/api/performance/report');
+  const d = useLoad(() => get<R>('/api/performance/report'));
   const g = useLoad(() => get<{ goals: Goal[] }>('/api/goals').catch(() => ({ goals: [] as Goal[] })));
   const [tab, setTab] = useState<'people' | 'goals' | 'todo'>('people');
   const [lv, setLv] = useState<Lvl | ''>('');

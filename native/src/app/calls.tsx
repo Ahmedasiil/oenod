@@ -21,8 +21,8 @@ const dur = (s: number) => (s >= 60 ? `${Math.floor(s / 60)} min ${s % 60 ? (s %
 const yn = (b: boolean) => (b ? 'yes' : 'no');
 
 export default function CallsScreen() {
-  const me = useLoad(() => get<Me>('/api/pbx/me'), [], 'k:/api/pbx/me');
-  const cl = useLoad(() => get<{ calls: Call[] }>('/api/pbx/calls'), [], 'k:/api/pbx/calls');
+  const me = useLoad(() => get<Me>('/api/pbx/me'));
+  const cl = useLoad(() => get<{ calls: Call[] }>('/api/pbx/calls'));
   const m = me.data;
   const st = useLoad(() => (m?.can_manage ? get<PSet>('/api/pbx/settings') : Promise.resolve(null)), [m?.can_manage]);
   const { busy, run } = useBusy();

@@ -12,7 +12,7 @@ export type Doc = { id: number; title: string; category: string | null; requires
 type L = { documents: Doc[]; team: number | null; my_tasks: { id: number; body: string; document_id: number; title: string }[] };
 
 export default function Docs() {
-  const d = useLoad(() => get<L>('/api/documents'), [], 'k:/api/documents');
+  const d = useLoad(() => get<L>('/api/documents'));
   const mgr = d.data?.team != null;
   const [tab, setTab] = useState<'sign' | 'all' | 'mine'>('sign');
   const [q, setQ] = useState('');

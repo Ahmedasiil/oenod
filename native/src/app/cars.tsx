@@ -41,7 +41,7 @@ const title = (d: Dev) => d.vehicle_name || d.name || t('Car');
 const moving = (d: Dev) => (d.speed_kmh || 0) >= 3;
 
 export default function Cars() {
-  const d = useLoad(() => get<List>('/api/vehicles/gps'), [], 'k:/api/vehicles/gps');
+  const d = useLoad(() => get<List>('/api/vehicles/gps'));
   const [open, setOpen] = useState<Dev | null>(null);
   const [tab, setTab] = useState<'all' | 'moving' | 'parked'>('all');
   const al = useLoad(() => get<Alerts>('/api/vehicles/gps/alerts').catch(() => null as Alerts | null));

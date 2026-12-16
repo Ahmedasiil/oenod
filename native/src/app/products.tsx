@@ -7,7 +7,6 @@ import { money } from '../lib/format';
 import { t } from '../lib/i18n';
 import { V } from '../ui/M6';
 import { Btn, Card, Chips, Dot, Hero, In, Item, None, Search, Sheet, State, Tag, ToolPage, sure, useBusy } from '../ui/T1';
-import { useGrow } from '../lib/useGrow';
 
 type P = { id: number; name: string; sku: string | null; category: string | null; description: string | null; price: number; cost: number | null; taxable: number | boolean;
   track_stock: number | boolean; reorder_level: number | null; active: number | boolean; stock_qty: number };
@@ -25,7 +24,7 @@ function Toggle({ label, value, onChange }: { label: string; value: boolean; onC
 }
 
 export default function Products() {
-  const d = useLoad(() => get<{ products: P[]; categories: string[]; stock_value: number | null }>('/api/products'), [], 'k:/api/products');
+  const d = useLoad(() => get<{ products: P[]; categories: string[]; stock_value: number | null }>('/api/products'));
   const [cat, setCat] = useState('');
   const [q, setQ] = useState('');
   const [f, setF] = useState<F | null>(null);
@@ -56,7 +55,6 @@ export default function Products() {
   };
   const hide = () => f?.id && sure(t('Stop selling {n}?', { n: f.name }), t('It leaves the register. Past sales stay. You can bring it back from Hidden.'), t('Stop selling'),
     () => run('del', async () => { await del(`/api/products/${f.id}`); setF(null); d.reload(); }), true);
-  const shown = useGrow(list.slice(0, 400));
   return (
     <ToolPage title={t('Products')} right="plus" rightLabel={t('New product')} onRight={() => { setErr(''); setF({ ...blank, category: cat && cat !== '__hidden' ? cat : '' }); }} refreshing={d.refreshing} onRefresh={d.refresh}>
       {x ? <Hero id="prh" label={t('Products for sale')} value={String(live.length)} note={avgMargin != null ? t('Average margin {p}%', { p: avgMargin }) : t('Add a cost to see your margin')} noteGood={(avgMargin ?? 0) >= 30}
@@ -67,7 +65,7 @@ export default function Products() {
           <Search value={q} onChange={setQ} placeholder={t('Search name, SKU or category')} />
           <Chips<string> value={cat} onChange={setCat} items={[['', t('All'), live.length], ...x.categories.map((c) => [c, c] as [string, string]), ...(hidden.length ? [['__hidden', t('Hidden'), hidden.length] as [string, string, number]] : [])]} />
           <Card>
-            {list.length ? shown.map((p) => {
+            {list.length ? list.slice(0, 400).map((p) => {
               const m = Number(p.price) > 0 && p.cost != null && Number(p.cost) > 0 ? Math.round(((Number(p.price) - Number(p.cost)) / Number(p.price)) * 100) : null;
               return (
                 <Item key={p.id} onPress={() => edit(p)} left={<Dot icon="box" tone={Number(p.active) ? 'dk' : 'warn'} />} title={p.name}

@@ -18,7 +18,7 @@ type N = { id: number; kind: string; title: string; body: string | null; link: s
 
 export default function Notifications() {
   const { reload } = useAuth();
-  const d = useLoad(() => get<{ items: N[]; unread: number }>('/api/notifications'), [], 'k:/api/notifications');
+  const d = useLoad(() => get<{ items: N[]; unread: number }>('/api/notifications'));
   useEffect(() => {
     if (d.data?.unread) post('/api/notifications/read').then(() => reload()).catch(() => {});
   }, [d.data?.unread, reload]);

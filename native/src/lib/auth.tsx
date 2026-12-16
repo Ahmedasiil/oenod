@@ -8,7 +8,6 @@ import { quickEnroll, quickLogin, quickName, quickOn } from './quick';
 import { t } from './i18n';
 import { setLocale } from './format';
 import { secure } from './secure';
-import { cacheClear, cacheOwner, cachedSession, keepCachedSession } from './cache';
 
 export type Session = {
   user: { id: number; name: string; email: string; role: string; totp_enabled?: boolean; pro?: boolean; lang?: string | null } | null;
@@ -59,8 +58,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const sp = (s as any)?.signin_providers;
     if (Array.isArray(sp)) setProviders(sp.filter((p: string) => ['google', 'apple', 'microsoft'].includes(p)));
     setSession(s && s.user ? s : null);
-    // 5.0: remember who is signed in, so next time the app opens straight to Home.
-    if (s?.user) { cacheOwner(`${s.user.id}:${s.company?.id || 0}`); keepCachedSession(s); } else cacheClear();
     if (s?.user) setTimeout(keepSession, 300); // keep the sign-in even if the app closes suddenly
     if (s?.company) setLocale(s.company.timezone, s.company.currency);
     setSeasonContext(s?.company?.timezone || null); // seasonal logo follows the company's country
@@ -72,21 +69,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [apply]);
 
   useEffect(() => {
-    setSignedOutHandler(() => { cacheClear(); setSession(null); });
+    setSignedOutHandler(() => setSession(null));
     setAltSignIn(async () => !!(await quickLogin())?.user);
     (async () => {
-      let fast = false;
       try {
         if (Platform.OS === 'android') { const sid = await secure.get(SID_KEY).catch(() => null); if (sid) restoreSession(sid); }
-        // 5.0 speed: open straight to Home with the last known session; oenod.com confirms it in the background.
-        const last = cachedSession<Session>();
-        if (last?.user) {
-          setSession(last);
-          if (last.company) setLocale(last.company.timezone, last.company.currency);
-          setSeasonContext(last.company?.timezone || null);
-          setReady(true);
-          fast = true;
-        }
         let s: Session = await refreshSession();
         await refreshQuick();
         if (!s.user && (await quickOn())) {
@@ -102,10 +89,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           }
         }
         apply(s);
-      } catch {
-        // No internet while opening from the saved session: keep showing it (screens say when they can't load).
-        if (!fast) apply(null);
-      }
+      } catch { apply(null); }
       setReady(true);
     })();
   }, [apply, refreshQuick]);
@@ -179,7 +163,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     await secure.del(SID_KEY).catch(() => {});
     await import('./geo').then((g) => g.stopTracking()).catch(() => {});
     setPending2fa(false);
-    cacheClear();
     setSession(null);
   }, []);
 

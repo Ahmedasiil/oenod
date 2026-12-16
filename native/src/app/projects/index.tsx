@@ -14,7 +14,7 @@ export const hTone = (h: string) => (h === 'late' ? 'bad' : h === 'risk' ? 'warn
 export const late = (t0: Task) => !!t0.due_on && t0.status !== 'done' && t0.due_on < new Date().toISOString().slice(0, 10);
 
 export default function Projects() {
-  const d = useLoad(() => get<L>('/api/projects'), [], 'k:/api/projects');
+  const d = useLoad(() => get<L>('/api/projects'));
   const [tab, setTab] = useState<'active' | 'mine' | 'people' | 'done'>('active');
   const [nw, setNw] = useState<{ name: string; due_on: string; budget: string } | null>(null);
   const [err, setErr] = useState('');

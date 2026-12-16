@@ -26,7 +26,7 @@ export function Face({ name, color, online }: { name: string; color?: string; on
 const when = (at?: string) => (!at ? '' : dayKey(at) === todayKey() ? time(at) : day(at));
 
 export default function Chat() {
-  const d = useLoad(() => get<D>('/api/chat'), [], 'k:/api/chat');
+  const d = useLoad(() => get<D>('/api/chat'));
   const [tab, setTab] = useState<'all' | 'unread' | 'rooms' | 'dm'>('all');
   const [q, setQ] = useState('');
   const [pick, setPick] = useState(false);

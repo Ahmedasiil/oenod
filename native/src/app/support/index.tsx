@@ -13,7 +13,7 @@ export const tone = (s: string) => (s === 'pending' ? 'good' : s === 'open' || s
 export const word = (s: string) => (s === 'pending' ? t('Answered') : s === 'open' || s === 'new' ? t('Waiting for us') : s === 'closed' || s === 'solved' ? t('Closed') : label(s));
 
 export default function Help() {
-  const d = useLoad(() => get<{ tickets: Tk[] }>('/api/support'), [], 'k:/api/support');
+  const d = useLoad(() => get<{ tickets: Tk[] }>('/api/support'));
   const [f, setF] = useState<{ subject: string; body: string; priority: P } | null>(null);
   const [err, setErr] = useState('');
   const { busy, run } = useBusy();

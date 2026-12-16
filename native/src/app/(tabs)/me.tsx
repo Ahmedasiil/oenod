@@ -38,7 +38,7 @@ export default function Me() {
     const restart = await setLang(code);
     if (restart) { const msg = t('Restart the app to finish switching the layout direction.'); if (Platform.OS === 'web') window.alert(msg); else Alert.alert(t('Language'), msg); }
   };
-  const p = useLoad(() => get('/api/me/profile'), [], 'me.profile');
+  const p = useLoad(() => get('/api/me/profile'));
   const season = useSeason();
   const [iconOn, setIconOn] = useState(seasonIconOn());
   const [mktOn, setMktOn] = useState(true);

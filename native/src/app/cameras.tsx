@@ -14,7 +14,7 @@ type H = { active: boolean; need_terms?: boolean; perms: { live: boolean; saved:
 type Save = { id: number; camera_name: string; note: string | null; taken_at: string; expires_at: string; taken_by: string | null };
 
 export default function Cameras() {
-  const d = useLoad(() => get<H>('/api/cams'), [], 'k:/api/cams');
+  const d = useLoad(() => get<H>('/api/cams'));
   const s = useLoad(() => (d.data?.active && d.data.perms.saved ? get<{ saves: Save[] }>('/api/cams/saves') : Promise.resolve({ saves: [] as Save[] })), [d.data?.active]);
   const [tab, setTab] = useState<'live' | 'saved'>('live');
   const [cam, setCam] = useState<Dev | null>(null);

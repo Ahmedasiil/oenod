@@ -11,7 +11,7 @@ type Course = { id: number; title: string; summary: string | null; lessons: numb
 type L = { courses: Course[]; team: { id: number; first_name: string; last_name: string | null; courses: Record<string, number> }[] | null; certificates: { code: string; course_title: string; issuer: string; issued_at: string }[] };
 
 export default function Academy() {
-  const d = useLoad(() => get<L>('/api/academy'), [], 'k:/api/academy');
+  const d = useLoad(() => get<L>('/api/academy'));
   const [tab, setTab] = useState<'mine' | 'all' | 'team' | 'certs'>('mine');
   const { busy, run } = useBusy();
   const x = d.data;

@@ -12,7 +12,7 @@ import { t } from '../lib/i18n';
 type E = { id: number; clock_in: string; clock_out: string | null; status: string; minutes: number; location: string | null; break_minutes: number };
 
 export default function Timesheet() {
-  const d = useLoad(() => get<{ entries: E[] }>('/api/me/timesheet'), [], 'k:/api/me/timesheet');
+  const d = useLoad(() => get<{ entries: E[] }>('/api/me/timesheet'));
   const entries = d.data?.entries || [];
   const weekAgo = Date.now() - 7 * 86400000;
   const week = entries.filter((e) => new Date(e.clock_in.replace(' ', 'T') + 'Z').getTime() >= weekAgo).reduce((a, e) => a + (e.minutes || 0), 0);

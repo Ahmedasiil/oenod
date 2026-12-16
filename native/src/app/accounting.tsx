@@ -24,7 +24,7 @@ export default function Accounting() {
   const [tab, setTab] = useState<'overview' | 'bills'>('overview');
   const from = (() => { const d = new Date(); if (p === 'month') d.setDate(1); else if (p === 'quarter') { d.setMonth(Math.floor(d.getMonth() / 3) * 3); d.setDate(1); } else { d.setMonth(0); d.setDate(1); } return ymd(d); })();
   const d = useLoad(() => get<O>(`/api/acct4/overview?from=${from}&to=${ymd()}`), [p]);
-  const b = useLoad(() => get<B>('/api/acct4/bills?status=open'), [], 'k:/api/acct4/bills?status=open');
+  const b = useLoad(() => get<B>('/api/acct4/bills?status=open'));
   const [nb, setNb] = useState<{ vendor_name: string; subtotal: string; tax: string; due_date: string; account_code: string; number: string } | null>(null);
   const [pay, setPay] = useState<Bill | null>(null);
   const [payOn, setPayOn] = useState(ymd());

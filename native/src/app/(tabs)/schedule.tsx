@@ -37,7 +37,7 @@ function Segmented({ value, onChange, options }: { value: string; onChange: (v: 
 
 /** The employee's own shifts, open shifts to pick up, and availability. */
 function Mine() {
-  const d = useLoad(() => get<MySchedule>('/api/me/schedule'), [], 'me.schedule');
+  const d = useLoad(() => get<MySchedule>('/api/me/schedule'));
   const [busy, setBusy] = useState<number | null>(null);
   const today = todayKey();
   if (d.loading && !d.data) return <Loading />;

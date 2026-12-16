@@ -114,7 +114,7 @@ function PostCard({ p, badges, onChange }: { p: Post; badges: Record<string, str
 }
 
 export default function FeedScreen() {
-  const d = useLoad(() => get<Feed>('/api/feed'), [], 'k:/api/feed');
+  const d = useLoad(() => get<Feed>('/api/feed'));
   const [body, setBody] = useState('');
   const [kind, setKind] = useState<Kind>('post');
   const [to, setTo] = useState(0);

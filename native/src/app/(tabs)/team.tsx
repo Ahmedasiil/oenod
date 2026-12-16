@@ -11,12 +11,11 @@ import { Avatar, Card, Divider, Empty, ErrorBox, H2, ListRow, Loading, Muted, Pi
 import { t } from '../../lib/i18n';
 import { Section, Summary } from '../../ui/Summary';
 import { Icon } from '../../ui/Icon';
-import { useGrow } from '../../lib/useGrow';
 
 type Emp = { id: number; name: string; job_title: string | null; location: string | null; status: string; color: string | null; open_entry: { clock_in: string; break_started_at: string | null } | null; account_role: string | null };
 
 export default function Team() {
-  const d = useLoad(() => get<{ employees: Emp[] }>('/api/employees'), [], 'employees');
+  const d = useLoad(() => get<{ employees: Emp[] }>('/api/employees'));
   const [q, setQ] = useState('');
   const list = useMemo(() => {
     const all = (d.data?.employees || []).filter((e) => e.status !== 'terminated');
@@ -50,7 +49,6 @@ export default function Team() {
     });
   };
 
-  const shown = useGrow(list);
   return (
     <Screen back title={t('Team')} subtitle={d.data ? t('{n} people · {w} working now', { n: list.length, w: working }) : t('Your people')} refreshing={d.refreshing} onRefresh={d.refresh}>
       {d.data ? <Summary seed={8} label={t('Team members')} value={String(all.length)}
@@ -65,7 +63,7 @@ export default function Team() {
         <Section>
         <H2>{q ? t('Results') : t('Everyone')}</H2>
         <Card style={{ paddingVertical: S.xs }}>
-          {list.length ? shown.map((e, i) => (
+          {list.length ? list.map((e, i) => (
             <View key={e.id}>
               {i ? <Divider /> : null}
               <ListRow

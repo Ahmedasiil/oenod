@@ -21,7 +21,7 @@ const n = (v: unknown) => Number(v || 0);
 
 /** The navy wallet card: balance from the wallet, with Send, Get paid and Card. */
 function WalletCard({ base }: { base: '/api/wallet' | '/api/me/wallet' }) {
-  const w = useLoad<any>(() => get(base), [base], 'money.base');
+  const w = useLoad<any>(() => get(base), [base]);
   const [sz, setSz] = useState({ w: 340, h: 190 });
   const bal = w.data?.balance;
   const cur = w.data?.wallet?.currency || 'CAD';
@@ -109,8 +109,8 @@ function Tile({ icon, label, color, go }: { icon: IconName; label: string; color
 function OwnerMoney() {
   const { session } = useAuth();
   const admin = ['owner', 'admin'].includes(session?.user?.role || '');
-  const d = useLoad<any>(() => get('/api/dashboard'), [], 'dashboard');
-  const inv = useLoad<any>(() => get('/api/invoices').catch(() => null), [], 'invoices');
+  const d = useLoad<any>(() => get('/api/dashboard'));
+  const inv = useLoad<any>(() => get('/api/invoices').catch(() => null));
   const [span, setSpan] = useState('7');
   const x = d.data;
   const series: { day: string; total: number }[] = x?.series || [];
@@ -212,7 +212,7 @@ function OwnerMoney() {
 
 function StaffMoney() {
   const { session } = useAuth();
-  const p = useLoad<any>(() => (session?.employee ? get('/api/me/pay') : Promise.resolve(null)), [!!session?.employee], 'me.pay2');
+  const p = useLoad<any>(() => (session?.employee ? get('/api/me/pay') : Promise.resolve(null)), [!!session?.employee]);
   const x = p.data;
   const last = x?.lines?.[0];
   const hero = <View style={{ marginTop: -4 }}><WalletCard base="/api/me/wallet" /></View>;
