@@ -28,9 +28,12 @@ if [ -n "$SALES" ]; then
   adb logcat -c; c0=0
   launch; sleep 20; clear_noise; shot 40-sales-phone; dump; cp u.xml $OUT/shots/40-sales-phone.xml
   has "OENOD Sales" && res sales "Rep opens into OENOD Sales" ok 40-sales-phone || res sales "Rep opens into OENOD Sales" FAIL 40-sales-phone
+  has "Start here" && has "Watch the 2-minute training" && res sales "Start here training shows" ok 40-sales-phone || res sales "Start here training shows" FAIL 40-sales-phone
   has "You earn" && res sales "Deals show what you earn" ok 40-sales-phone || { up; up; has "You earn" && res sales "Deals show what you earn" ok 41-sales-phone-2 || res sales "Deals show what you earn" FAIL 41-sales-phone-2; }
   for k in 1 2 3; do up; shot 4$((k+1))-sales-phone-$k; done
   has "jordan.lee@oenod.com" && has "Set up on my phone" && res sales "My OENOD email card" ok 44-sales-phone-3 || { up; has "Set up on my phone" && res sales "My OENOD email card" ok - || res sales "My OENOD email card" "NOT FOUND" -; }
+  launch; sleep 12; for k in 1 2 3 4 5 6; do has "OENOD in 75 seconds" && break; up; done
+  if tap "OENOD in 75 seconds"; then sleep 12; shot 47-video; has "Send to customer" && res sales "Customer video opens" ok 47-video || res sales "Customer video opens" FAIL 47-video; adb shell input keyevent BACK; sleep 3; else res sales "Customer video" "NOT FOUND" -; fi
   launch; sleep 12
   if tap "New quote"; then sleep 15; shot 45-new-quote; alive && res sales "New quote opens" ok 45-new-quote || res sales "New quote opens" CRASH 45-new-quote; adb shell input keyevent BACK; sleep 4; else res sales "New quote" "NOT FOUND" -; fi
   launch; sleep 10; for k in 1 2; do up; done
