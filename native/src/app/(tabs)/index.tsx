@@ -27,6 +27,7 @@ import type { PhName } from '../../ui/phPaths';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { PoweredBy } from '../../ui/Brand';
 import { MarketLine } from '../../ui/MarketLine';
+import { SalesBody, useSalesMe } from '../../ui/Sales';
 
 type Clock = {
   employee: { id: number; name: string; job_title: string | null; location_id: number | null } | null;
@@ -466,7 +467,7 @@ function useClockAct(onChange: (c: Clock) => void) {
 }
 
 // Midnight v6 (approved 11-16): every block below is drawn to match the approved preview 1:1.
-export default function Home() {
+function Home() {
   const { session, isManager } = useAuth();
   const hasEmployee = !!session?.employee;
   const staff = hasEmployee && !isManager;
@@ -891,3 +892,12 @@ export default function Home() {
 
 const PH_NOTE: Record<string, PhName> = { shift: 'calendar-dots', schedule: 'calendar-dots', timeoff: 'sun-horizon', pay: 'money', payroll: 'money', approval: 'check', message: 'chat-circle-dots', chat: 'chat-circle-dots', news: 'megaphone', clock: 'clock', alert: 'warning', call: 'phone', invoice: 'receipt', review: 'star' };
 const PH_ICON: Partial<Record<IconName, PhName>> = { calendar: 'calendar-dots', chat: 'chat-circle-dots', clock: 'clock', doc: 'receipt', cash: 'money', wallet: 'wallet', box: 'package', bell: 'bell', spark: 'sparkle', sun: 'sun-horizon', phone: 'phone' };
+
+// 5.0: OENOD's own sales reps open straight into their sales section (earnings, deals, visits, tools), on phone and tablet.
+export default function HomeGate() {
+  const sales = useSalesMe();
+  const { session } = useAuth();
+  // A rep has no company of their own: while we check, show the sales page loading, never an empty business home.
+  if (sales.data?.me || (!session?.company && sales.loading)) return <SalesBody d={sales} />;
+  return <Home />;
+}

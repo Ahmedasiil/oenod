@@ -16,6 +16,25 @@ const data = {
   '/api/scn1': { can_ai: true, total: 2, scans: [{ id: 11, title: 'Receipt – Dec 5, 2026', kind: 'Receipt', dest: 'Expenses', pages: 1, created_at: '2026-12-05 18:20:00', read: true }, { id: 12, title: 'Supplier contract', kind: 'Contract', dest: 'Documents', pages: 3, created_at: '2026-12-04 15:02:00', read: false }] },
 };
 // 4.9 nmv1 safety check demo: Lina is clocked in, has not read the notice; OENOD asks "Are you OK?" after a report.
+// 5.0 OENOD Sales demo: Jordan Lee, a rep with no company of their own, 2 open deals, 1 signed, visits today.
+if (process.env.SALES) {
+  sess.user = { id: 9, name: 'Jordan Lee', email: 'jordan@example.test', role: 'member' }; sess.company = null; sess.employee = null;
+  const now = new Date(), d0 = now.toISOString().slice(0, 10);
+  data['/api/sls1/me'] = { signed: true, rep_link: 'https://oenod.com/?rep=JL7Q2', rules: { t1: 20, t2: 25, t3: 30, t2at: 1500, t3at: 4000, yearBonus: 5 },
+    me: { id: 4, n: 'Jordan Lee', cardName: 'Jordan Lee', a: 'Edmonton', role: 'lead', st: 'Active', mrr: 640, won: 3, rate_pct: null, code: 'JL7Q2', balances: { earned: 1287.4, pending: 412.5, available: 874.9, paid: 2210, paid_year: 2210 } },
+    quotes: [
+      { id: 31, rep_id: 4, cust: 'Sunset Pizza', term: 'y', monthly: 189, first_year: 2268, pct: 10, free: 0, status: 'opened', expires_at: '2026-12-29', created_at: d0 + ' 10:00:00' },
+      { id: 32, rep_id: 4, cust: 'Northgate Dental', term: 'yp', monthly: 342, first_year: 3420, pct: 0, free: 2, status: 'signed', created_at: d0 + ' 09:00:00' },
+      { id: 33, rep_id: 4, cust: 'Maple Auto Spa', term: 'm', monthly: 96, first_year: 1152, pct: 0, free: 1, status: 'pending', expires_at: '2026-12-30', created_at: d0 + ' 08:00:00' },
+      { id: 34, rep_id: 4, cust: 'Old Deal Bakery', term: 'm', monthly: 80, first_year: 960, pct: 0, free: 0, status: 'lost', created_at: '2026-11-01 08:00:00' }],
+    lines: [{ id: 0, c: 'Northgate Dental', r: 'Jordan Lee', rep_id: 4, w: 'Signed, waiting for the first payment', s: 'wait', a: 855, d: '', kind: 'wait', created_at: d0 },
+      { id: 71, c: 'Kelly Hair Studio', r: 'Jordan Lee', rep_id: 4, w: '20% of $412.50 paid', s: 'hold', a: 82.5, d: 'Ready Jan 14', kind: 'payment', created_at: d0 },
+      { id: 70, c: 'Edmonton team', r: 'Jordan Lee', rep_id: 4, w: 'City team bonus', s: 'ready', a: 500, d: '', kind: 'bonus', created_at: d0 },
+      { id: 69, c: 'Riverbend Cafe', r: 'Jordan Lee', rep_id: 4, w: '20% of $1,350.00 paid', s: 'paid', a: 270, d: '', kind: 'payment', created_at: '2026-12-01' }] };
+  data['/api/sls1/visits'] = { visits: [
+    { id: 5, rep_id: 4, mine: true, biz: 'Whyte Ave Barbers', city: 'Edmonton', visit_at: d0 + 'T15:30', pct: 25, status: 'open' },
+    { id: 6, rep_id: 4, mine: true, biz: 'Glenora Florist', city: 'Edmonton', visit_at: '2026-12-21T11:00', pct: 0, status: 'open' }], steps: [] };
+}
 if (process.env.SAFETY) sess.employee = { id: 1, first_name: 'Lina', last_name: 'Haddad', job_title: 'Barista' };
 const nmv = { on: true, covered: true, clocked_in: true, status: 'notice', minutes: 20, answer_min: 3, pause_max: 30, notice_ok: false,
   notice: { version: 1, text: 'Demo Cafe uses the no-movement safety check. While you are clocked in, OENOD checks that your phone moves. If it stays still for 20 minutes, OENOD asks if you are OK. If you do not answer within 3 minutes, your managers are alerted. Nothing is checked after you clock out.' }, history: [] };

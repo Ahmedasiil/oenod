@@ -23,6 +23,26 @@ launch(){ adb shell am force-stop $PKG; adb shell monkey -p $PKG -c android.inte
 echo -e "where\tbutton\tresult\tshot" > $OUT/results.tsv
 res(){ echo -e "$1\t$2\t$3\t$4" >> $OUT/results.tsv; }
 
+# 5.0 OENOD Sales: a sales rep signs in and lands on the sales section (phone, then tablet size).
+if [ -n "$SALES" ]; then
+  adb logcat -c; c0=0
+  launch; sleep 20; clear_noise; shot 40-sales-phone; dump; cp u.xml $OUT/shots/40-sales-phone.xml
+  has "OENOD Sales" && res sales "Rep opens into OENOD Sales" ok 40-sales-phone || res sales "Rep opens into OENOD Sales" FAIL 40-sales-phone
+  has "You earn" && res sales "Deals show what you earn" ok 40-sales-phone || { up; up; has "You earn" && res sales "Deals show what you earn" ok 41-sales-phone-2 || res sales "Deals show what you earn" FAIL 41-sales-phone-2; }
+  for k in 1 2 3; do up; shot 4$((k+1))-sales-phone-$k; done
+  launch; sleep 12
+  if tap "New quote"; then sleep 15; shot 45-new-quote; alive && res sales "New quote opens" ok 45-new-quote || res sales "New quote opens" CRASH 45-new-quote; adb shell input keyevent BACK; sleep 4; else res sales "New quote" "NOT FOUND" -; fi
+  launch; sleep 10; for k in 1 2; do up; done
+  if tap "Northgate Dental"; then sleep 15; shot 46-deal; alive && res sales "Open a deal" ok 46-deal || res sales "Open a deal" CRASH 46-deal; adb shell input keyevent BACK; sleep 4; else res sales "Deal row" "NOT FOUND" -; fi
+  # Tablet: 1600 x 2560 at tablet density
+  adb shell wm size 1600x2560; adb shell wm density 320; sleep 3
+  launch; sleep 18; clear_noise; shot 50-sales-tablet; for k in 1 2; do up; shot 5$k-sales-tablet-$k; done
+  adb shell wm size reset; adb shell wm density reset
+  [ "$(adb logcat -d | grep -cE "FATAL EXCEPTION|ReactNativeJS.*(TypeError|ReferenceError|Invariant)")" = "0" ] && alive && res sales "No crash" ok - || res sales "No crash" CRASH -
+  adb logcat -d | grep -E "FATAL EXCEPTION|ReactNativeJS" | tail -200 > $OUT/logcat-sales.txt
+  exit 0
+fi
+
 # 5.0 speed check: time from tapping the OENOD icon to Home with numbers, three opens in a row (first = fresh install),
 # then the same website tool opened twice, counting how many website files the phone downloads each time.
 if [ -n "$SPEED" ]; then
