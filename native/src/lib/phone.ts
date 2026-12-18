@@ -21,6 +21,8 @@ if (Platform.OS === 'ios' || Platform.OS === 'android') {
 
 let token: string | null = null;
 let tokenAt = 0;
+let repToken: string | null = null; // 5.0: OENOD sales reps (no company) get calls to their rep ID here too
+let repAt = 0;
 let call: any = null;
 let view: CallView | null = null;
 const subs = new Set<() => void>();
@@ -75,6 +77,7 @@ async function androidAsk(): Promise<boolean> {
 /** Sign-in / app comes to the front: register this phone for company calls when the person has a seat. */
 export async function syncPhone(): Promise<void> {
   if (!Voice) return;
+  syncRep();
   let me: PbxMe;
   try { me = await get<PbxMe>('/api/pbx/me'); } catch { return; }
   if (!(me.allowed && me.on && me.ready && me.seat)) { await stopPhone(); return; }
@@ -88,10 +91,28 @@ export async function syncPhone(): Promise<void> {
   } catch { /* not ready yet; tried again next time the app opens */ }
 }
 
+/** 5.0 OENOD sales rep (sls1): calls to the rep's ID ring in the app too, like company calls. Same push setup. */
+async function syncRep(): Promise<void> {
+  let me: { me?: { id: number } | null; signed?: boolean } | null = null;
+  try { me = await get('/api/sls1/me'); } catch { me = null; }
+  if (!me?.me || !me.signed) { if (repToken) { const t = repToken; repToken = null; repAt = 0; try { await voice?.unregister(t); } catch { /* gone */ } } return; }
+  if (repToken && Date.now() - repAt < 30 * 60 * 1000) return;
+  if (!(await androidAsk())) return;
+  if (!setup()) return;
+  try {
+    const r = await post<{ token: string }>('/api/sls1/calls/token', { platform: Platform.OS === 'android' ? 'android' : 'ios' });
+    if (!r?.token) return;
+    repToken = r.token; repAt = Date.now();
+    await voice.register(repToken);
+  } catch { /* not ready yet; tried again next time the app opens */ }
+}
+
 /** Sign-out: stop ringing on this phone. */
 export async function stopPhone(): Promise<void> {
   const t = token; token = null; tokenAt = 0;
+  const r = repToken; repToken = null; repAt = 0;
   if (voice && t) { try { await voice.unregister(t); } catch { /* already gone */ } }
+  if (voice && r) { try { await voice.unregister(r); } catch { /* already gone */ } }
 }
 
 export const useCall = () => useSyncExternalStore((f) => { subs.add(f); return () => { subs.delete(f); }; }, () => view, () => view);
