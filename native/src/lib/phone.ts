@@ -53,7 +53,10 @@ function setup() {
     if (Platform.OS === 'ios') voice.initializePushRegistry().catch(() => {});
     if (Platform.OS === 'ios') voice.setCallKitConfiguration({ callKitIncludesCallsInRecents: true, callKitMaximumCallGroups: 1, callKitMaximumCallsPerCallGroup: 1, callKitRingtoneSound: 'oenod_ring.caf' } as any).catch(() => {});
     voice.on(Voice.Voice.Event.CallInvite, (inv: any) => {
-      const from = who(inv.getFrom?.());
+      // 5.0 sales rep calls carry the caller's name and reason as custom parameters (dir1).
+      let cp: Record<string, string> = {};
+      try { cp = inv.getCustomParameters?.() || {}; } catch { cp = {}; }
+      const from = cp.caller ? [cp.caller, cp.reason].filter(Boolean).join(' · ') : who(inv.getFrom?.());
       inv.on(Voice.CallInvite.Event.Accepted, (c: any) => track(c, from));
     });
     // A call already answered from the lock screen before the app's JavaScript started.
