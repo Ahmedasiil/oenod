@@ -24,6 +24,27 @@ echo -e "where\tbutton\tresult\tshot" > $OUT/results.tsv
 res(){ echo -e "$1\t$2\t$3\t$4" >> $OUT/results.tsv; }
 
 # 5.0 OENOD Sales: a sales rep signs in and lands on the sales section (phone, then tablet size).
+if [ -n "$BOOK" ]; then
+  adb logcat -c
+  go(){ adb shell am start -W -a android.intent.action.VIEW -d "oenod://$1" $PKG >/dev/null 2>&1; sleep 12; clear_noise; }
+  launch; sleep 6
+  go bookings; shot 60-bookings; has "Ava Brown" && res book "Bookings list" ok 60-bookings || res book "Bookings list" FAIL 60-bookings
+  if tap "Ava Brown"; then sleep 3; shot 61-booking; if tap "Check out"; then sleep 2; shot 62-checkout; tap "Paid · finish visit"; sleep 4; fi; fi
+  grep -q "BOOK CHECKOUT" $OUT/mock.log && res book "Check out paid" ok 62-checkout || res book "Check out paid" FAIL 62-checkout
+  if tap "Mia Chen"; then sleep 3; tap "Send deposit link"; sleep 4; shot 63-deposit; clear_noise; fi
+  grep -q "BOOK PAYLINK" $OUT/mock.log && res book "Send deposit link" ok 63-deposit || res book "Send deposit link" FAIL 63-deposit
+  adb shell input keyevent BACK; sleep 2
+  go timeclock; for k in 1 2 3 4; do has "Lina Haddad" && break; up; done; shot 64-timeclock
+  if tap "Lina Haddad"; then sleep 5; shot 65-check; has "Check & fix hours" && res time "Check & fix window opens" ok 65-check || res time "Check & fix window opens" FAIL 65-check
+    EXACT=0 tap "Scheduled"; sleep 1; for k in 1 2; do has "Matches the schedule" && break; adb shell input swipe 540 1900 540 1200 300; sleep 1; done; tap "Matches the schedule"; sleep 1; shot 66-fix
+    for k in 1 2 3; do has "Save and approve" && break; adb shell input swipe 540 1900 540 1200 300; sleep 1; done; tap "Save and approve"; sleep 5; shot 67-saved
+  else res time "Check & fix window opens" "NOT FOUND" -; fi
+  grep -q "TIME PUT" $OUT/mock.log && grep -q "TIME APPROVE" $OUT/mock.log && res time "Fix to schedule and approve" ok 67-saved || res time "Fix to schedule and approve" FAIL 67-saved
+  [ "$(adb logcat -d | grep -cE "FATAL EXCEPTION|ReactNativeJS.*(TypeError|ReferenceError|Invariant)")" = "0" ] && alive && res book "No crash" ok - || res book "No crash" CRASH -
+  adb logcat -d | grep -E "FATAL EXCEPTION|ReactNativeJS" | tail -200 > $OUT/logcat-book.txt
+  exit 0
+fi
+
 if [ -n "$SALES" ]; then
   adb logcat -c; c0=0
   launch; sleep 20; clear_noise; shot 40-sales-phone; dump; cp u.xml $OUT/shots/40-sales-phone.xml

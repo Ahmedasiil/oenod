@@ -7,6 +7,7 @@ import { useLoad } from '../lib/useLoad';
 import { date } from '../lib/format';
 import { t } from '../lib/i18n';
 import { Av, V } from '../ui/M6';
+import { CheckHours } from '../ui/CheckHours';
 import { Btn, Card, Chips, Dot, Hero, Item, None, Sheet, State, Tag, ToolPage, plusDays, sure, useBusy, ymd } from '../ui/T1';
 
 type P = { id: number; name: string; job_title: string | null; phone: string | null; status: 'late' | 'noshow' | 'in' | 'break' | 'later' | 'done' | 'off'; entry_id: number | null; in_since: string | null;
@@ -27,6 +28,7 @@ export default function TimeClock() {
   const [f, setF] = useState<F>('closed');
   const [pick, setPick] = useState<number[]>([]);
   const [open, setOpen] = useState<P | null>(null);
+  const [fix, setFix] = useState<number | null>(null);
   const { busy, run } = useBusy();
   const reload = () => { live.reload(); ent.reload(); setPick([]); };
   const ppl = live.data?.people || [];
@@ -38,7 +40,7 @@ export default function TimeClock() {
   const waiting = rows.filter((e) => e.status === 'closed');
   const total = rows.reduce((s, e) => s + Number(e.minutes || 0), 0);
   const approve = (ids: number[]) => ids.length && sure(t('Approve {n} time entries?', { n: ids.length }), t('Approved hours go to payroll.'), t('Approve'),
-    () => run('ap', async () => { await post('/api/time/approve', { ids }); reload(); }));
+    () => run('ap', async () => { const r = await post<{ waiting?: string[] }>('/api/time/approve', { ids, note: t('Hours checked and correct') }); reload(); if (r?.waiting?.length) sure(t('Some hours still wait'), t('Answer the open question first in Time clock › Needs you: {n}.', { n: r.waiting.join(', ') }), t('OK'), () => {}); }));
   const out = (x: P) => x.entry_id && sure(t('Clock out {n}?', { n: nm(x) }), t('Their shift ends now. They get a note that you did it.'), t('Clock out'),
     () => run('out', async () => { await post(`/api/time/${x.entry_id}/clockout`, {}); setOpen(null); reload(); }), true);
   const nudge = (x: P) => sure(t('Send {n} a reminder?', { n: nm(x) }), x.has_app ? t('They get a notice on their phone right now.') : t('{n} does not use the app yet, so call them instead.', { n: nm(x) }), x.has_app ? t('Send') : t('OK'),
@@ -72,13 +74,14 @@ export default function TimeClock() {
             onRight={() => approve(pick.length ? pick : waiting.map((e) => e.id))}>
             {list.length ? list.slice(0, 300).map((e) => (
               <Item key={e.id} left={<Av name={nm(e)} size={40} />} title={nm(e)} sub={`${date(String(e.clock_in).slice(0, 10))} · ${tm(e.clock_in)}–${tm(e.clock_out)}`} right={hm(e.minutes)}
-                rightSub={e.status === 'closed' ? <Tag text={pick.includes(e.id) ? t('Picked') : t('Tap to pick')} tone={pick.includes(e.id) ? 'info' : 'warn'} /> : <Tag text={e.status === 'approved' ? t('Approved') : t('Still in')} tone={e.status === 'approved' ? 'good' : 'plain'} />}
-                onPress={e.status === 'closed' ? () => toggle(e.id) : undefined} />
+                rightSub={e.status === 'closed' ? <Tag text={pick.includes(e.id) ? t('Picked') : t('Check & approve')} tone={pick.includes(e.id) ? 'info' : 'warn'} /> : <Tag text={e.status === 'approved' ? `🔒 ${t('Approved')}` : t('Still in')} tone={e.status === 'approved' ? 'good' : 'plain'} />}
+                onPress={() => setFix(e.id)} />
             )) : <None icon="clock" title={t('Nothing here')} sub={f === 'closed' ? t('All hours are approved.') : undefined} />}
           </Card>
           {f === 'closed' && waiting.length ? <Btn text={pick.length ? t('Approve {n} picked', { n: pick.length }) : t('Approve all {n}', { n: waiting.length })} icon="check" onPress={() => approve(pick.length ? pick : waiting.map((e) => e.id))} busy={busy === 'ap'} /> : null}
         </>
       ) : null}
+      <CheckHours id={fix} onClose={() => setFix(null)} onDone={reload} />
       <Sheet open={!!open} title={open ? nm(open) : ''} onClose={() => setOpen(null)}>
         {open ? (
           <>
@@ -87,6 +90,7 @@ export default function TimeClock() {
             </Text>
             <Text style={{ color: V.mute, fontSize: 13, textAlign: 'center' }}>{t('{h} this week', { h: hm(open.week_minutes) })}</Text>
             {open.phone ? <Btn text={t('Call {n}', { n: open.name.split(' ')[0] })} icon="phone" kind="dark" onPress={() => Linking.openURL(`tel:${open.phone!.replace(/[^\d+]/g, '')}`)} /> : null}
+            {open.entry_id ? <Btn text={t('Check & fix hours')} icon="clock" kind="blue" onPress={() => { const id = open.entry_id; setOpen(null); setTimeout(() => setFix(id), 350); }} /> : null}
             <Btn text={t('Send a reminder')} icon="bell" kind="dark" onPress={() => nudge(open)} busy={busy === 'nudge'} />
             {open.entry_id ? <Btn text={t('Clock them out now')} icon="x" kind="red" onPress={() => out(open)} busy={busy === 'out'} /> : null}
           </>

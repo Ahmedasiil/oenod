@@ -54,9 +54,18 @@ export default function ShiftPlan() {
     if (!okTime(st) || !okTime(en)) return setErr(t('Use times like 09:00 or 17:30.'));
     setErr('');
     const base = { start: st, end: en, break_minutes: Number(ed.brk) || 0, role: ed.role.trim() || null, notes: ed.notes.trim() || null };
+    // tof1: the person has approved time off that day -> ask "Save anyway?" and send again with off_ok.
+    const send = (extra: object) => ed.id ? put(`/api/schedule/shifts/${ed.id}`, { ...base, ...extra, date: ed.days[0], employee_id: ed.who ? Number(ed.who) : null })
+      : post('/api/schedule/shifts', { ...base, ...extra, dates: ed.days.sort(), employee_ids: ed.who ? [Number(ed.who)] : [], publish: ed.publish === 'yes' });
     run('sv', async () => {
-      if (ed.id) await put(`/api/schedule/shifts/${ed.id}`, { ...base, date: ed.days[0], employee_id: ed.who ? Number(ed.who) : null });
-      else await post('/api/schedule/shifts', { ...base, dates: ed.days.sort(), employee_ids: ed.who ? [Number(ed.who)] : [], publish: ed.publish === 'yes' });
+      try { await send({}); }
+      catch (e: any) {
+        if (e?.status === 409 && e?.data?.tof1) {
+          sure(t('Approved time off'), `${e.message}\n\n${t('Save the shift anyway?')}`, t('Save anyway'), () => run('sv', async () => { await send({ off_ok: true }); setEd(null); d.reload(); }));
+          return;
+        }
+        throw e;
+      }
       setEd(null); d.reload();
     });
   };

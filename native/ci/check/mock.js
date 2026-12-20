@@ -35,6 +35,20 @@ if (process.env.SALES) {
     { id: 5, rep_id: 4, mine: true, biz: 'Whyte Ave Barbers', city: 'Edmonton', visit_at: d0 + 'T15:30', pct: 25, status: 'open' },
     { id: 6, rep_id: 4, mine: true, biz: 'Glenora Florist', city: 'Edmonton', visit_at: '2026-12-21T11:00', pct: 0, status: 'open' }], steps: [] };
 }
+
+// 5.1 booking + time clock demo (BOOK=1): today's appointments, Online Booking Pro home, punches to check and approve.
+if (process.env.BOOK) {
+  const B = (id, name, svc, st, a, b, price, status, extra = {}) => ({ id, name, phone: '(780) 555-01' + id, email: '', service: svc, staff: st, date: today, start: a, end: b, minutes: 45, status, price, note: '', late_min: null, code: 'BK' + id, confirmed: status === 'confirmed', here: status === 'checked_in', risk: 0, ...extra });
+  data['/api/obk1/day'] = { date: today, today, booked_pct: 62, bookings: [B(11, 'Ava Brown', 'Haircut', 'Lina Haddad', '10:00', '10:45', 45, 'checked_in'), B(12, 'Noah Patel', 'Beard trim', 'Omar Said', '11:30', '12:00', 25, 'confirmed'),
+    B(13, 'Mia Chen', 'Colour', 'Lina Haddad', '13:00', '14:30', 120, 'requested', { note: 'First visit' }), B(14, 'Leo Martin', 'Haircut', 'Omar Said', '09:00', '09:45', 45, 'done')] };
+  data['/api/obk3'] = { business_id: '4821937', business_id_spaced: '482 1937', link: 'https://oenod.com/#/bk/4821937', name: 'Demo Cafe' };
+  const ago = (h) => new Date(Date.now() - h * 3600000).toISOString().slice(0, 19).replace('T', ' ');
+  data['/api/time/map'] = { people: [], alerts: [], totals: { on: 0, late: 0, alerts: 0, hours: 12.5, cost: 0 } };
+  data['/api/time'] = { entries: [{ id: 301, employee_id: 1, employee: 'Lina Haddad', clock_in: ago(30), clock_out: ago(21.6), minutes: 474, status: 'closed' },
+    { id: 302, employee_id: 2, employee: 'Omar Said', clock_in: ago(54), clock_out: ago(46), minutes: 450, status: 'approved' }] };
+  data['/api/tsq8/punch'] = { punch: { id: 301, employee_id: 1, location_id: null, clock_in: ago(30).replace(' ', 'T') + 'Z', clock_out: ago(21.6).replace(' ', 'T') + 'Z', break_minutes: 0, status: 'closed', note: null, lock: { approved: false, by: null, at: null }, paid: false, paid_msg: null, waiting: false },
+    person: { id: 1, name: 'Lina Haddad' }, shift: { id: 77, starts_at: ago(29.75).replace(' ', 'T') + 'Z', ends_at: ago(21.75).replace(' ', 'T') + 'Z', break_minutes: 30 }, reasons: ['Owner checked the camera'], owner: true, can_fix: true, can_del: true };
+}
 if (process.env.SAFETY) sess.employee = { id: 1, first_name: 'Lina', last_name: 'Haddad', job_title: 'Barista' };
 const nmv = { on: true, covered: true, clocked_in: true, status: 'notice', minutes: 20, answer_min: 3, pause_max: 30, notice_ok: false,
   notice: { version: 1, text: 'Demo Cafe uses the no-movement safety check. While you are clocked in, OENOD checks that your phone moves. If it stays still for 20 minutes, OENOD asks if you are OK. If you do not answer within 3 minutes, your managers are alerted. Nothing is checked after you clock out.' }, history: [] };
@@ -80,6 +94,15 @@ http.createServer((q, r) => {
       if (u === '/api/nmv/help') { nmv.status = 'help'; nmv.since = Math.floor(Date.now() / 1000); console.log('NMV HELP'); }
       if (u === '/api/nmv/pause') { console.log('NMV PAUSE', body); }
       return j(nmvOut());
+    }
+    if (process.env.BOOK && q.method !== 'GET') {
+      const body = Buffer.concat(b).toString();
+      if (u.startsWith('/api/obk3/checkout/')) { console.log('BOOK CHECKOUT', u, body); return j({ ok: true }); }
+      if (u.startsWith('/api/obk3/paylink/')) { console.log('BOOK PAYLINK', u); return j({ ok: true, sent: true, url: 'https://oenod.com/#/bk-pay/x' }); }
+      if (u.startsWith('/api/obk1/bookings/')) { console.log('BOOK STATUS', u, body); return j({ ok: true }); }
+      if (u.startsWith('/api/time/') && q.method === 'PUT') { console.log('TIME PUT', u, body); return j({ ok: true }); }
+      if (u === '/api/time/approve') { console.log('TIME APPROVE', body); return j({ approved: 1 }); }
+      if (u === '/api/tsq8/reason') { console.log('TIME REASON', body); return j({ ok: true, reasons: [] }); }
     }
     if (data[u]) return j(data[u]);
     return j({ error: 'Demo data only' }, 503);
