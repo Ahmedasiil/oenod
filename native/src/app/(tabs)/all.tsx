@@ -43,7 +43,7 @@ const GROUPS: Group[] = [
     { name: 'Markets', icon: 'chart', ph: 'trend-up', hint: 'Live stocks', web: '/markets', who: 'mgr' },
     { name: 'Bookkeeping', icon: 'chart', ph: 'receipt', hint: 'Books done for you', web: '/bookkeeping', who: 'mgr', admin: true },
     { name: 'Profit Pulse', icon: 'chart', ph: 'chart-line-up', hint: 'Live profit', web: '/pulse', who: 'mgr' },
-    { name: 'Online booking', icon: 'calendar', ph: 'calendar-dots', hint: 'Customers book', web: '/booking', who: 'mgr' },
+    { name: 'Online booking', icon: 'calendar', ph: 'calendar-dots', hint: 'Customers book', app: '/bookings', who: 'mgr' },
     { name: 'Customer messages', icon: 'chat', ph: 'chat-text', hint: 'Ava follows up', web: '/customer-messages', who: 'mgr' },
     { name: 'Marketing Autopilot', icon: 'send', ph: 'megaphone', hint: 'Ava plans it', web: '/marketing-autopilot', who: 'mgr' },
     { name: 'Warehouse', icon: 'box', ph: 'package', hint: 'Bins & trucks', web: '/warehouse', who: 'mgr' },
