@@ -146,7 +146,12 @@ export function CheckHours({ id, onClose, onDone }: { id: number | null; onClose
   const dayTxt = pin ? pin.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' }) : '';
   const diff = shiftMin ? clockMin - shiftMin : 0;
   return (
-    <Sheet open={!!id} title={t('Check & fix hours')} onClose={onClose}>
+    <Sheet open={!!id} title={t('Check & fix hours')} onClose={onClose} foot={d && p && !locked && c ? (
+      <View style={{ flexDirection: 'row', gap: 10 }}>
+  {changed ? <Btn text={t('Save only')} kind="dark" onPress={() => save(false)} busy={busy === 'sv'} style={{ flex: 1 }} /> : null}
+  <Btn text={changed ? t('Save and approve') : t('Approve')} icon="check" kind="blue" onPress={() => save(true)} busy={busy === 'ap'} style={{ flex: 1 }} disabled={!c.b} />
+</View>
+    ) : null}>
       {err ? <Text style={{ color: '#C62828', fontSize: 14 }}>{err}</Text> : null}
       {!d && !err ? <Text style={{ color: V.mute, fontSize: 14 }}>{t('Loading…')}</Text> : null}
       {d && p ? (
@@ -221,10 +226,6 @@ export function CheckHours({ id, onClose, onDone }: { id: number | null; onClose
               ))}
               {d.reasons.length ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{d.reasons.map((r) => <Chip key={r} text={r} dashed on={why === r && !own} onPress={() => { setWhy(r); setOwn(''); }} />)}</View> : null}
               <TextInput value={own} onChangeText={setOwn} placeholder={t('Or write your own reason (saved for next time)')} placeholderTextColor={V.mute} style={{ borderRadius: 14, borderWidth: 1, borderColor: V.line, padding: 12, color: V.ink, fontSize: 14.5 }} />
-              <View style={{ flexDirection: 'row', gap: 10 }}>
-                {changed ? <Btn text={t('Save only')} kind="dark" onPress={() => save(false)} busy={busy === 'sv'} style={{ flex: 1 }} /> : null}
-                <Btn text={changed ? t('Save and approve') : t('Approve')} icon="check" kind="blue" onPress={() => save(true)} busy={busy === 'ap'} style={{ flex: 1 }} disabled={!c.b} />
-              </View>
             </>
           )}
         </>

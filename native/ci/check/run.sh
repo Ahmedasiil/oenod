@@ -42,6 +42,7 @@ if [ -n "$BOOK" ]; then
   grep -q "TIME PUT" $OUT/mock.log && grep -q "TIME APPROVE" $OUT/mock.log && res time "Fix to schedule and approve" ok 67-saved || res time "Fix to schedule and approve" FAIL 67-saved
   [ "$(adb logcat -d | grep -cE "FATAL EXCEPTION|ReactNativeJS.*(TypeError|ReferenceError|Invariant)")" = "0" ] && alive && res book "No crash" ok - || res book "No crash" CRASH -
   adb logcat -d | grep -E "FATAL EXCEPTION|ReactNativeJS" | tail -200 > $OUT/logcat-book.txt
+  [ -n "$BOOKONLY" ] && exit 0
   # then carry on into the full sweep: every Home button and every All tools tile
 fi
 
