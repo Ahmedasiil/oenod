@@ -2,7 +2,8 @@
 // Same Midnight v6 look as Home and Meet: black page, navy hero card, white pills, dark list cards, bottom sheets.
 import React, { useState } from 'react';
 import { ActivityIndicator, Alert, KeyboardAvoidingView, Modal, Platform, Pressable, RefreshControl, ScrollView, Text, TextInput, View, useWindowDimensions, type TextInputProps, type ViewStyle } from 'react-native';
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
+import { setStatusBarStyle } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon, type IconName } from './Icon';
 import { FH, V, lift } from './M6';
@@ -45,6 +46,8 @@ export function ToolPage({ title, sub, right, rightLabel, onRight, refreshing, o
 /** Top row inside a navy band: glass back button left, optional glass button right. */
 export function BandTop({ right, rightLabel, onRight, onBack, noBack }: { right?: IconName; rightLabel?: string; onRight?: () => void; onBack?: () => void; noBack?: boolean }) {
   const back = onBack || (() => (router.canGoBack() ? router.back() : router.replace('/')));
+  // 5.1: white clock and battery icons over the navy band, back to normal when the page is left.
+  useFocusEffect(React.useCallback(() => { setStatusBarStyle('light'); return () => setStatusBarStyle('auto'); }, []));
   const glass = { width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.12)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.16)' } as ViewStyle;
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44 }}>
