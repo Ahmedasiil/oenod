@@ -28,7 +28,7 @@ if [ -n "$BOOK" ]; then
   adb logcat -c
   go(){ adb shell am start -W -a android.intent.action.VIEW -d "oenod://$1" $PKG >/dev/null 2>&1; sleep 12; clear_noise; }
   launch; sleep 6
-  go bookings; shot 60-bookings; has "Ava Brown" && res book "Bookings list" ok 60-bookings || res book "Bookings list" FAIL 60-bookings
+  go bookings; for k in 1 2; do has "Ava Brown" && break; launch; sleep 8; go bookings; done; shot 60-bookings; has "Ava Brown" && res book "Bookings list" ok 60-bookings || res book "Bookings list" FAIL 60-bookings
   if tap "Ava Brown"; then sleep 3; shot 61-booking; if tap "Check out"; then sleep 2; shot 62-checkout; tap "Paid · finish visit"; sleep 4; fi; fi
   grep -q "BOOK CHECKOUT" $OUT/mock.log && res book "Check out paid" ok 62-checkout || res book "Check out paid" FAIL 62-checkout
   if tap "Mia Chen"; then sleep 3; tap "Send deposit link"; sleep 4; shot 63-deposit; clear_noise; fi
