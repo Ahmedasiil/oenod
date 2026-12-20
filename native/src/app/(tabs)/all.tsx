@@ -21,7 +21,7 @@ import { oops, sure } from '../../ui/T1';
 import { IOS_STORE } from '../../lib/store';
 
 type Who = 'all' | 'staff' | 'mgr' | 'team';
-type Tool = { name: string; icon: IconName; hint: string; app?: string; web?: string; who: Who; mod?: string; admin?: boolean; ph?: PhName };
+type Tool = { name: string; icon: IconName; hint: string; app?: string; web?: string; who: Who; mod?: string; admin?: boolean; ph?: PhName; kw?: string };
 type Group = { name: string; tools: Tool[] };
 
 const GROUPS: Group[] = [
@@ -72,6 +72,7 @@ const GROUPS: Group[] = [
     { name: 'My pay', icon: 'cash', hint: 'Pay stubs', app: '/pay', who: 'staff', mod: 'payroll' },
     { name: 'Invoices', icon: 'doc', hint: 'Get paid', app: '/invoices', who: 'mgr' },
     { name: 'Sales & POS', icon: 'cart', hint: 'Register', app: '/sales', who: 'mgr' },
+    { name: 'Card readers', icon: 'wallet', ph: 'credit-card', hint: 'Take card payments', web: '/card-readers', who: 'mgr', kw: 'terminal tap pay reader' },
     { name: 'Wallet', icon: 'wallet', hint: 'Balance', app: '/wallet', who: 'all' },
     { name: 'Accounting', icon: 'chart', hint: 'Books', app: '/accounting', who: 'mgr', mod: 'accounting', admin: true },
     { name: 'Expenses', icon: 'briefcase', hint: 'Receipts', app: '/expenses', who: 'mgr', mod: 'expenses' },
@@ -107,6 +108,7 @@ const GROUPS: Group[] = [
   ] },
   { name: 'Operations', tools: [
     { name: 'Inventory', icon: 'box', hint: 'Stock', app: '/inventory', who: 'mgr' },
+    { name: 'Cold watch', icon: 'bell', ph: 'bell', hint: 'Fridge & freezer temps', web: '/cold-watch', who: 'mgr', kw: 'fridge freezer cooler temperature sensor' },
     { name: 'OENOD Scan', icon: 'scan', ph: 'scan', hint: 'Scan to PDF', app: '/scan', who: 'team' },
     { name: 'Storm Center', icon: 'cloud', hint: 'Weather', app: '/storm', who: 'mgr' },
     { name: 'Products', icon: 'grid', hint: 'Menu & items', app: '/products', who: 'mgr' },
@@ -156,7 +158,7 @@ export default function AllTools() {
   // Off tools: owners and admins see "Turn on"; everyone else simply doesn't see them.
   const shown = (x: Tool) => ok(x) && (!isOff(x) || (admin && !IOS_STORE));
   const s = q.trim().toLowerCase();
-  const groups = useMemo(() => GROUPS.map((g) => ({ ...g, tools: g.tools.filter((x) => shown(x) && (!s || t(x.name).toLowerCase().includes(s) || t(x.hint).toLowerCase().includes(s))) })).filter((g) => g.tools.length),
+  const groups = useMemo(() => GROUPS.map((g) => ({ ...g, tools: g.tools.filter((x) => shown(x) && (!s || t(x.name).toLowerCase().includes(s) || t(x.hint).toLowerCase().includes(s) || (x.kw || '').includes(s))) })).filter((g) => g.tools.length),
     [s, isManager, staff, admin, off.join(',')]); // eslint-disable-line react-hooks/exhaustive-deps
   const go = (x: Tool) => {
     if (isOff(x)) {
