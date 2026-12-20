@@ -231,7 +231,7 @@ export function Pick<K extends string>({ label, items, value, onChange }: { labe
 }
 
 /** Bottom sheet over the screen, with a title and a close button. */
-export function Sheet({ open, title, onClose, children }: { open: boolean; title: string; onClose: () => void; children: React.ReactNode }) {
+export function Sheet({ open, title, onClose, children, foot }: { open: boolean; title: string; onClose: () => void; children: React.ReactNode; foot?: React.ReactNode }) {
   const insets = useSafeAreaInsets();
   return (
     <Modal visible={open} transparent animationType="slide" onRequestClose={onClose}>
@@ -247,6 +247,7 @@ export function Sheet({ open, title, onClose, children }: { open: boolean; title
             </Pressable>
           </View>
           <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 20, paddingTop: 8, gap: 14 }}>{children}</ScrollView>
+          {foot ? <View style={{ paddingHorizontal: 20, paddingTop: 10, borderTopWidth: 1, borderColor: V.line }}>{foot}</View> : null}
         </View>
       </KeyboardAvoidingView>
     </Modal>
