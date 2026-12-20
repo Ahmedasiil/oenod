@@ -36,13 +36,13 @@ if [ -n "$BOOK" ]; then
   adb shell input keyevent BACK; sleep 2
   go timeclock; for k in 1 2 3 4; do has "Lina Haddad" && break; up; done; shot 64-timeclock
   if tap "Lina Haddad"; then sleep 5; shot 65-check; has "Check & fix hours" && res time "Check & fix window opens" ok 65-check || res time "Check & fix window opens" FAIL 65-check
-    EXACT=0 tap "Scheduled"; sleep 1; for k in 1 2; do has "Matches the schedule" && break; adb shell input swipe 540 1900 540 1200 300; sleep 1; done; tap "Matches the schedule"; sleep 1; shot 66-fix
+    EXACT=0 tap "Scheduled"; sleep 1; for k in 1 2; do has "Matches the schedule" && break; adb shell input swipe 540 1900 540 1200 300; sleep 1; done; tap "Matches the schedule" || tap "Pay the scheduled time only"; sleep 1; shot 66-fix
     for k in 1 2 3; do has "Save and approve" && break; adb shell input swipe 540 1900 540 1200 300; sleep 1; done; tap "Save and approve"; sleep 5; shot 67-saved
   else res time "Check & fix window opens" "NOT FOUND" -; fi
   grep -q "TIME PUT" $OUT/mock.log && grep -q "TIME APPROVE" $OUT/mock.log && res time "Fix to schedule and approve" ok 67-saved || res time "Fix to schedule and approve" FAIL 67-saved
   [ "$(adb logcat -d | grep -cE "FATAL EXCEPTION|ReactNativeJS.*(TypeError|ReferenceError|Invariant)")" = "0" ] && alive && res book "No crash" ok - || res book "No crash" CRASH -
   adb logcat -d | grep -E "FATAL EXCEPTION|ReactNativeJS" | tail -200 > $OUT/logcat-book.txt
-  exit 0
+  # then carry on into the full sweep: every Home button and every All tools tile
 fi
 
 if [ -n "$SALES" ]; then
