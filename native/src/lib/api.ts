@@ -75,6 +75,9 @@ async function silentSignIn(): Promise<boolean> {
 }
 
 /** Call the API. Retries once after a CSRF refresh (419) or a silent sign-in (401). */
+/** 5.1: time of the last change saved from anywhere in the app. Every screen reloads on its next view after it,
+ *  so approving hours, a checkout or a new shift shows on Home, Money, Team and the rest straight away. */
+export let lastWriteAt = 0;
 export async function api<T = any>(method: 'GET' | 'POST' | 'PUT' | 'DELETE', path: string, body?: unknown): Promise<T> {
   if (method !== 'GET' && !csrf) await refreshSession();
   let r = await raw(method, path, body);
@@ -87,6 +90,7 @@ export async function api<T = any>(method: 'GET' | 'POST' | 'PUT' | 'DELETE', pa
     const d = r.data || {};
     throw new ApiError(r.status, d.error || 'Something went wrong. Please try again.', d.fields, d);
   }
+  if (method !== 'GET' && !path.startsWith('/api/auth/') && !path.startsWith('/api/geo/') && !path.startsWith('/api/nmv/')) lastWriteAt = Date.now();
   return r.data as T;
 }
 
