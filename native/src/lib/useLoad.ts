@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { t } from './i18n';
 import { useFocusEffect } from 'expo-router';
 import { cacheGet, cacheSet } from './cache';
+import { lastWriteAt } from './api';
 
 /**
  * Load data from the API, reload when the screen comes back into view, and support pull-to-refresh.
@@ -25,12 +26,13 @@ export function useLoad<T>(fn: () => Promise<T>, deps: unknown[] = [], key?: str
   useEffect(() => () => { mounted.current = false; }, []);
 
   const load = useCallback(async (mode: 'first' | 'refresh' | 'quiet' = 'quiet') => {
-    if (mode === 'quiet' && (busy.current || Date.now() - lastAt.current < 4000)) return;
+    if (mode === 'quiet' && (busy.current || (Date.now() - lastAt.current < 4000 && lastAt.current > lastWriteAt))) return;
     if (mode === 'refresh') setRefreshing(true);
     busy.current = true;
+    const started = Date.now();
     try {
       const d = await fnRef.current();
-      lastAt.current = Date.now();
+      lastAt.current = started;
       if (!mounted.current) return;
       setData(d);
       setError(null);
