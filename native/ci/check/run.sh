@@ -31,7 +31,7 @@ if [ -n "$BOOK" ]; then
   go bookings; for k in 1 2; do has "Ava Brown" && break; launch; sleep 8; go bookings; done; shot 60-bookings; has "Ava Brown" && res book "Bookings list" ok 60-bookings || res book "Bookings list" FAIL 60-bookings
   if tap "Ava Brown"; then sleep 3; shot 61-booking; if tap "Check out"; then sleep 2; shot 62-checkout; tap "Paid · finish visit"; sleep 4; fi; fi
   grep -q "BOOK CHECKOUT" $OUT/mock.log && res book "Check out paid" ok 62-checkout || res book "Check out paid" FAIL 62-checkout
-  if tap "Mia Chen"; then sleep 3; tap "Send deposit link"; sleep 4; shot 63-deposit; clear_noise; fi
+  if tap "Mia Chen"; then sleep 3; tap "Send deposit link"; sleep 4; shot 63-deposit; EXACT=1 tap "OK"; sleep 2; clear_noise; fi
   grep -q "BOOK PAYLINK" $OUT/mock.log && res book "Send deposit link" ok 63-deposit || res book "Send deposit link" FAIL 63-deposit
   adb shell input keyevent BACK; sleep 2
   go timeclock; for k in 1 2 3 4; do has "Lina Haddad" && break; up; done; shot 64-timeclock

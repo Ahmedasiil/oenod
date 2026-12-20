@@ -2,7 +2,7 @@
 // one tap for Here / Done / No-show / Running late, Check out (paid or invoice), Send deposit link, and the
 // Business ID booking link to share. Everything else opens the full booking tools.
 import React, { useState } from 'react';
-import { Linking, Share, Text, View } from 'react-native';
+import { Alert, Linking, Share, Text, View } from 'react-native';
 import { get, post } from '../lib/api';
 import { useLoad } from '../lib/useLoad';
 import { money } from '../lib/format';
@@ -43,7 +43,7 @@ export default function Bookings() {
   });
   const deposit = (b: B) => run('dep', async () => {
     const r = await post<{ sent: boolean; url: string }>(`/api/obk3/paylink/${b.id}`, {});
-    if (r.sent) sure(t('Deposit link sent'), t('{n} gets the link by text or email. The booking is held until they pay.', { n: b.name.split(' ')[0] }), t('OK'), () => {});
+    if (r.sent) Alert.alert(t('Deposit link sent'), t('{n} gets the link by text or email. The booking is held until they pay.', { n: b.name.split(' ')[0] }));
     else if (r.url) Share.share({ message: r.url }).catch(() => {});
   });
   const shareLink = () => { if (h.data?.link) Share.share({ message: `${t('Book with {n}', { n: h.data.name })}: ${h.data.link}` }).catch(() => {}); };
