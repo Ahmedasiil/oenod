@@ -48,7 +48,7 @@ if [ -n "$N51" ]; then
   typein(){ P=$(find1 x android.widget.EditText) && adb shell input tap $P && sleep 1 && adb shell input text "$1" && sleep 1 && adb shell input keyevent 111; }
   # Text marketing
   if go smsclub "People in your text club"; then shot 101-sms-home; res n51 "Text marketing: club numbers" ok 101-sms-home
-    if tap "Write with Ava"; then sleep 3; typein "Lattes%s20%%s%off%sFriday"; tap "Write it"; sleep 4; shot 101b-sms-draft; chk "Text marketing: Ava writes the text" "Reply STOP" 101b-sms-draft
+    if tap "Write with Ava"; then sleep 3; typein "Lattes%son%sFriday"; tap "Write it"; sleep 4; shot 101b-sms-draft; chk "Text marketing: Ava writes the text" "Reply STOP" 101b-sms-draft
       up; tap "Everyone in this group agreed to get texts"; sleep 1; up; EXACT=1 tap "Send now"; sleep 2; shot 101c-sms-ask; chk "Text marketing: Send asks first" "Send this text now?" 101c-sms-ask
       EXACT=1 tap "Send"; sleep 3; shot 101d-sms-sent; chk "Text marketing: sent" "Sending now" 101d-sms-sent; EXACT=1 tap "OK"; sleep 2; fi
     for k in 1 2 3 4; do down; done; if EXACT=1 tap "Campaigns"; then sleep 3; tap "Friday lattes"; sleep 3; shot 101e-sms-camp; chk "Text marketing: campaign results" "Bought within 7 days" 101e-sms-camp; adb shell input keyevent 4; sleep 2; fi
