@@ -30,9 +30,14 @@ if [ -n "$CARS" ]; then
   launch; sleep 6
   for k in 1 2 3; do adb shell am start -W -a android.intent.action.VIEW -d "oenod://cars" $PKG >/dev/null 2>&1; sleep 10; clear_noise; has "Silverado" && break; launch; sleep 6; done; shot 90-cars
   if tap "Silverado"; then sleep 6; shot 91-cockpit
-    has "OENOD controls" && res cars "Cockpit with controls dock" ok 91-cockpit || res cars "Cockpit with controls dock" FAIL 91-cockpit
-    has "Horn & alarm" && res cars "myChevrolet keys" ok 91-cockpit || res cars "myChevrolet keys" FAIL 91-cockpit
-    if tap "Navigate"; then sleep 3; shot 92-navigate; has "Send a destination" && res cars "Navigate opens destination" ok 92-navigate || res cars "Navigate opens destination" FAIL 92-navigate; fi
+    has "Health check" && res cars "Four tiles" ok 91-cockpit || res cars "Four tiles" FAIL 91-cockpit
+    has "Find a shop" && res cars "Next service with Find a shop" ok 91-cockpit || res cars "Next service with Find a shop" FAIL 91-cockpit
+    has "health score" && res cars "Stats row" ok 91-cockpit || res cars "Stats row" FAIL 91-cockpit
+    if tap "Health check"; then sleep 2; shot 91b-health; has "Car report" && res cars "Health check opens the report" ok 91b-health || res cars "Health check opens the report" FAIL 91b-health; tap "Health check"; sleep 1; fi
+    if tap "Where to?"; then sleep 2; for k in 1 2; do adb shell input swipe 540 1700 540 900 400; sleep 1; done; shot 91c-where; has "Send a destination" && res cars "Where to? opens destination" ok 91c-where || res cars "Where to? opens destination" FAIL 91c-where; fi
+    for k in 1 2 3; do has "OENOD CONTROLS" && break; adb shell input swipe 540 1700 540 900 400; sleep 1; done; shot 91d-buttons
+    has "Horn & alarm" && res cars "Round buttons + myChevrolet keys" ok 91d-buttons || res cars "Round buttons + myChevrolet keys" FAIL 91d-buttons
+    if tap "Navigate"; then sleep 3; shot 92-navigate; res cars "Navigate button" ok 92-navigate; fi
     for k in 1 2 3 4; do adb shell input swipe 540 1800 540 700 400; sleep 1; done; sleep 2; shot 93-report
     has "Car report" && res cars "Car report card" ok 93-report || res cars "Car report card" FAIL 93-report
     has "front left" && res cars "Tyre layout" ok 93-report || res cars "Tyre layout" FAIL 93-report
