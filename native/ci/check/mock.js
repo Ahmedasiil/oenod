@@ -98,6 +98,12 @@ http.createServer((q, r) => {
         events: [{ id: 5, unit_id: 1, unit: 'Walk-in cooler', kind: 'warm', started_at: new Date(Date.now() - 1800000).toISOString(), ended_at: null, peak_c: 6.8, stock_value: 860, handled_at: null, note: null }],
         kinds: { walkin: 'Walk-in cooler', freezer: 'Freezer' }, safe_week: 97.5 }); }
     if (u === '/api/cwt1/events/5') return j({ ok: true });
+    // vci1 walk-in: on, the camera "sees" the person on the third check, Undo works.
+    if (u === '/api/me/vci1') return j({ methods: { walkin: true }, walkin: true, place: { location_id: 1, name: 'Main shop', lat: 37.422, lng: -122.084, radius_m: 150 }, last: null });
+    if (u === '/api/me/vci1/arrive') { console.log('N51', q.method, q.url); globalThis.vn = 0; return j({ id: 9, state: 'waiting', message: 'Stand at the clock-in spot for a second.', at: null, undo_until: null }); }
+    if (u === '/api/me/vci1/arrive/9') { globalThis.vn = (globalThis.vn || 0) + 1; const d = globalThis.vn >= 3; const nowS = new Date().toISOString().slice(0, 19).replace('T', ' ');
+      return j(d ? { id: 9, state: 'done', message: "You're clocked in.", at: nowS, undo_until: new Date(Date.now() + 600000).toISOString().slice(0, 19).replace('T', ' ') } : { id: 9, state: 'waiting', message: 'Stand at the clock-in spot for a second.', at: null, undo_until: null }); }
+    if (u === '/api/me/vci1/undo/9') { console.log('N51', q.method, q.url); return j({ id: 9, state: 'undone', message: 'Undone. You are not clocked in.', at: null, undo_until: null }); }
   }
   // vgt10 car cockpit (CARS=1): one connected Chevrolet with car health.
   if (process.env.CARS && u.startsWith('/api/vehicles/gps')) {

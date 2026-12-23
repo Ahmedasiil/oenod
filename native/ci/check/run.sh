@@ -45,6 +45,11 @@ if [ -n "$N51" ]; then
     if EXACT=1 tap "Handle"; then sleep 2; adb shell input text "Door%swas%sopen"; sleep 1; shot 99b-handle; tap "Save to the food-safety log"; sleep 3; shot 99c-handled; has "Mark as handled" && res n51 "Cold watch: handle alert" FAIL 99c-handled || res n51 "Cold watch: handle alert" ok 99c-handled; fi
     if tap "Chest freezer"; then sleep 2; shot 99d-unit; chk "Cold watch: unit details" "Safe range" 99d-unit; tap "Close"; fi
   else res n51 "Cold watch opens" FAIL 99-cold; fi
+  adb emu geo fix -122.084 37.422 >/dev/null 2>&1; adb shell pm grant com.oenod.app android.permission.ACCESS_FINE_LOCATION >/dev/null 2>&1
+  if go clockin "Stand at the clock-in spot"; then shot 100-walkin-look; res n51 "Walk-in: camera check starts" ok 100-walkin-look
+    sleep 14; clear_noise; shot 100b-walkin-done; chk "Walk-in: clocked in" "You are clocked in" 100b-walkin-done; chk "Walk-in: Undo offered" "Undo" 100b-walkin-done
+    if tap "Undo"; then sleep 3; shot 100c-walkin-undo; chk "Walk-in: undone" "Undone" 100c-walkin-undo; fi
+  else shot 100-walkin-look; res n51 "Walk-in: camera check starts" FAIL 100-walkin-look; fi
   [ "$(adb logcat -d | grep -cE "FATAL EXCEPTION|ReactNativeJS.*(TypeError|ReferenceError|Invariant)")" = "0" ] && res n51 "No crash" ok - || res n51 "No crash" CRASH -
   adb logcat -d | grep -E "FATAL EXCEPTION|ReactNativeJS" | tail -200 > $OUT/logcat-n51.txt
   exit 0

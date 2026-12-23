@@ -10,7 +10,11 @@ export const setLocale = (timezone?: string | null, cur?: string | null) => {
 export const utc = (s?: string | null): Date | null => {
   if (!s) return null;
   const str = String(s);
-  return new Date(str.length <= 10 ? str + 'T12:00:00' : str.replace(' ', 'T') + 'Z');
+  if (str.length <= 10) return new Date(str + 'T12:00:00');
+  // Server times are UTC without a zone ("2026-12-23 14:00:00"); keep a zone if one is already there (ISO "...Z" or "+00:00").
+  const iso = str.replace(' ', 'T');
+  const d = new Date(/(Z|[+-]\d\d:?\d\d)$/.test(iso) ? iso : iso + 'Z');
+  return isNaN(d.getTime()) ? null : d;
 };
 
 const fmt = (d: Date | null, o: Intl.DateTimeFormatOptions) => {
