@@ -9,7 +9,7 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.oenod.app",
-      "buildNumber": "500",
+      "buildNumber": "501",
       "associatedDomains": [
         "applinks:oenod.com",
         "webcredentials:oenod.com"
