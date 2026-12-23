@@ -1,10 +1,4 @@
-OENOD 5.0
-- Beaucoup plus rapide : les écrans s'ouvrent tout de suite avec vos données enregistrées et se mettent à jour en arrière-plan.
-- OENOD Scan : numérisez documents et reçus, Ava les lit, et les reçus deviennent des dépenses en un geste.
-- Vérification de sécurité : si votre entreprise l'active, OENOD vérifie que votre téléphone bouge pendant que vous êtes pointé et vous demande si ça va.
-- Réservation en ligne dans l'app : rendez-vous du jour, arrivée, paiement, liens d'acompte.
-- Pointage : Vérifier et corriger les heures, approbation en un toucher, heures approuvées verrouillées.
-- Caméras : vidéo en direct avec une image qui se rafraîchit, et les infos Smart Watch (personnes visibles, employés au comptoir, au téléphone).
-- Véhicules : un nouvel écran avec tous les boutons au même endroit et un rapport du véhicule à partager.
-- Équipe de vente : gains, vidéos de formation et votre courriel OENOD, et les appels à votre code de représentant sonnent dans l'app.
-- Si OENOD tarde à répondre, l'app vous le dit et vous propose de réessayer, au lieu de tourner sans fin.
+OENOD 5.1
+- Nouveaux écrans intégrés pour le marketing par texto, le marketing par courriel, Profit Pulse, le briefing du matin, les listes de vérification, la carte en direct et Cold watch.
+- Pointage à l'arrivée : si votre entreprise l'active, présentez-vous devant la caméra du commerce pour pointer, avec Annuler pendant 10 minutes.
+- Plus rapide et plus fluide partout.
