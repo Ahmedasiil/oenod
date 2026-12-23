@@ -16,13 +16,15 @@ function useSnapshots(cam: Cam, on: boolean) {
     if (!on || !cam.has_snapshot) return;
     let stop = false; let timer: ReturnType<typeof setTimeout> | null = null; let misses = 0;
     const once = async () => {
+      const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 12000);
       try {
-        const r = await fetch(`${BASE}/api/cams/devices/${cam.id}/snapshot?t=${Date.now()}`, { credentials: 'include', headers: { 'X-OENOD-Client': `app-${Platform.OS}` } });
+        const r = await fetch(`${BASE}/api/cams/devices/${cam.id}/snapshot?t=${Date.now()}`, { credentials: 'include', headers: { 'X-OENOD-Client': `app-${Platform.OS}` }, signal: ctl.signal });
         if (!r.ok) throw new Error(String(r.status));
         const b = await r.blob();
         const d: string = await new Promise((ok, bad) => { const f = new FileReader(); f.onloadend = () => ok(String(f.result || '')); f.onerror = bad; f.readAsDataURL(b); });
         if (!stop && d.startsWith('data:image')) { setUri(d); setFailed(false); misses = 0; }
       } catch { misses += 1; if (!stop && misses >= 3) setFailed(true); }
+      clearTimeout(tm);
       if (!stop) timer = setTimeout(once, misses ? 3000 : 1500);
     };
     once();

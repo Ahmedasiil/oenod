@@ -40,13 +40,20 @@ async function raw(method: string, path: string, body?: unknown): Promise<{ stat
   const headers: Record<string, string> = { Accept: 'application/json', 'X-OENOD-Client': `app-${Platform.OS}`, 'X-OENOD-Page': 'app', 'Accept-Language': lang() };
   if (method !== 'GET') { headers['Content-Type'] = 'application/json'; if (csrf) headers['X-CSRF-Token'] = csrf; }
   let res: Response;
+  // 5.1: never wait forever. If the server stalls, give up after 20 s (35 s for saves and uploads) with a clear message,
+  // so the screen stops spinning, keeps its last data and can try again.
+  const ctl = new AbortController();
+  const limit = method === 'GET' ? 20000 : 35000;
+  const timer = setTimeout(() => ctl.abort(), limit);
   try {
-    res = await fetch(BASE + path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body), credentials: 'include' });
+    res = await fetch(BASE + path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body), credentials: 'include', signal: ctl.signal });
   } catch {
+    clearTimeout(timer);
+    if (ctl.signal.aborted) throw new ApiError(0, 'OENOD is taking too long to answer. Your last saved info is still shown. Try again in a moment.');
     throw new ApiError(0, 'No internet connection. Check your connection and try again.');
   }
   let data: any = null;
-  try { data = await res.json(); } catch { data = null; }
+  try { data = await res.json(); } catch { data = null; } finally { clearTimeout(timer); }
   if (data && typeof data === 'object' && typeof data.csrf === 'string' && data.csrf) csrf = data.csrf;
   return { status: res.status, data };
 }
