@@ -23,6 +23,32 @@ launch(){ adb shell am force-stop $PKG; adb shell monkey -p $PKG -c android.inte
 echo -e "where\tbutton\tresult\tshot" > $OUT/results.tsv
 res(){ echo -e "$1\t$2\t$3\t$4" >> $OUT/results.tsv; }
 
+# 5.1 native screens (N51=1): open each by link, check the main parts, tap the main buttons.
+if [ -n "$N51" ]; then
+  adb logcat -c
+  launch; sleep 6
+  go(){ for k in 1 2 3; do adb shell am start -W -a android.intent.action.VIEW -d "oenod://$1" $PKG >/dev/null 2>&1; sleep 8; clear_noise; has "$2" && return 0; launch; sleep 4; done; return 1; }
+  chk(){ has "$2" && res n51 "$1" ok $3 || res n51 "$1" FAIL $3; }
+  if go pulse "Profit Pulse"; then shot 95-pulse; chk "Pulse: profit hero" "Profit so far" 95-pulse; chk "Pulse: losing-hour card" "losing money" 95-pulse
+    if tap "Offer to leave early"; then sleep 2; shot 95b-pulse-ask; chk "Pulse: leave early asks first" "Nobody is clocked out" 95b-pulse-ask; EXACT=1 tap "Send"; sleep 3; shot 95c-pulse-sent; chk "Pulse: message sent" "sent" 95c-pulse-sent; tap "OK"; fi
+    for k in 1 2; do adb shell input swipe 540 1700 540 900 400; sleep 1; done; shot 95d-pulse-hours; chk "Pulse: hour by hour" "Hour by hour" 95d-pulse-hours
+  else res n51 "Profit Pulse opens" FAIL 95-pulse; fi
+  if go briefing "Morning briefing"; then sleep 3; shot 96-brief; chk "Briefing: yesterday" "Sales yesterday" 96-brief; chk "Briefing: Ava points" "Two invoices" 96-brief
+    for k in 1 2; do adb shell input swipe 540 1700 540 900 400; sleep 1; done; shot 96b-brief; chk "Briefing: today's team" "Maya C." 96b-brief
+  else res n51 "Briefing opens" FAIL 96-brief; fi
+  if go checklists "Opening"; then shot 97-check; chk "Checklists: list" "Closing" 97-check
+    if tap "Opening"; then sleep 3; shot 97b-run; chk "Checklists: items" "Count the till" 97b-run; tap "Count the till"; sleep 3; shot 97c-ticked; chk "Checklists: tick" "2 of 3 done" 97c-ticked; tap "Close"; sleep 2; fi
+  else res n51 "Checklists open" FAIL 97-check; fi
+  if go livemap "Live map"; then shot 98-live; chk "Live map: at the shop" "Main shop" 98-live; chk "Live map: off site person" "Away from your places" 98-live; chk "Live map: on break" "On break" 98-live
+  else res n51 "Live map opens" FAIL 98-live; fi
+  if go coldwatch "Cold watch"; then shot 99-cold; chk "Cold watch: too warm" "Too warm" 99-cold; chk "Cold watch: alert" "Alerts to handle" 99-cold
+    if EXACT=1 tap "Handle"; then sleep 2; adb shell input text "Door%swas%sopen"; sleep 1; shot 99b-handle; tap "Save to the food-safety log"; sleep 3; shot 99c-handled; has "Mark as handled" && res n51 "Cold watch: handle alert" FAIL 99c-handled || res n51 "Cold watch: handle alert" ok 99c-handled; fi
+    if tap "Chest freezer"; then sleep 2; shot 99d-unit; chk "Cold watch: unit details" "Safe range" 99d-unit; tap "Close"; fi
+  else res n51 "Cold watch opens" FAIL 99-cold; fi
+  [ "$(adb logcat -d | grep -cE "FATAL EXCEPTION|ReactNativeJS.*(TypeError|ReferenceError|Invariant)")" = "0" ] && res n51 "No crash" ok - || res n51 "No crash" CRASH -
+  adb logcat -d | grep -E "FATAL EXCEPTION|ReactNativeJS" | tail -200 > $OUT/logcat-n51.txt
+  exit 0
+fi
 # 5.0 OENOD Sales: a sales rep signs in and lands on the sales section (phone, then tablet size).
 # vgt10 car cockpit (CARS=1)
 if [ -n "$CARS" ]; then

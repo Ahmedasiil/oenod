@@ -20,6 +20,15 @@ import { Logo } from '../ui/Logo';
 /** Open an oenod.com page (hash route like "/invoices") in the in-app web view. */
 // Sections rebuilt as real app screens (wave 1): any link to them, from anywhere, opens the app screen, not a web page.
 const NATIVE: [RegExp, (m: RegExpMatchArray) => string][] = [
+  // 5.1: Profit Pulse and Morning briefing are native screens.
+  [/^\/pulse$/, () => '/pulse'],
+  [/^\/briefing$/, () => '/briefing'],
+  [/^\/checklists$/, () => '/checklists'],
+  [/^\/live-map$/, () => '/livemap'],
+  [/^\/cold-watch$/, () => '/coldwatch'],
+  // 5.1: these already had native screens; the All tools tiles now open them.
+  [/^\/receipts$/, () => '/expenses'],
+  [/^\/profile\/wallet$/, () => '/card'],
   // 4.3: meetings run in the app's own meeting room.
   [/^\/m\/([A-Za-z0-9_-]{6,128})$/, (m) => `/room/${m[1]}`],
   [/^\/(meet|meetings|video)$/, () => '/meet'],

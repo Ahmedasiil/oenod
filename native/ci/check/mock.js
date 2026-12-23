@@ -67,6 +67,38 @@ http.createServer((q, r) => {
     up.on('error', (e) => { r.writeHead(502); r.end(String(e)); }); up.end();
     return;
   }
+  // 5.1 native screens (N51=1): Profit Pulse, Morning briefing, Checklists, Live map, Cold watch.
+  if (process.env.N51) {
+    const now = Math.floor(Date.now() / 1000);
+    const hr = (i, s, l, cur) => ({ i, label: `${(i + 7) % 12 || 12} ${i + 7 < 12 ? 'AM' : 'PM'}`, sales: s, food: Math.round(s * 0.3), labor: l, profit: Math.round(s * 0.7 - l), orders: Math.round(s / 15), people: 3, open: true, future: false, current: !!cur, tax: 0, food_est: 0, staff_hours: 3, hh: i + 7 });
+    if (u === '/api/pulse') { console.log('N51', q.url); return j({ date: '2026-12-23', today: true, weekday: 'Wednesday', now: '2:40 PM', current: 7,
+      hours: [hr(0, 120, 60), hr(1, 340, 60), hr(2, 520, 75), hr(3, 610, 90), hr(4, 480, 90), hr(5, 260, 90), hr(6, 150, 90), hr(7, 40, 90, true)],
+      total: { sales: 2520, tax: 126, food: 756, labor: 645, profit: 1119, orders: 168, labor_pct: 25.6, food_pct: 30 }, last_week: { date: '2026-12-16', sales: 2300, profit: 980 },
+      on_now: [{ employee_id: 11, name: 'Maya Chen', hourly: true, week_hours: 31.5, since: '9:00 AM' }, { employee_id: 12, name: 'Leo Park', hourly: true, week_hours: 22, since: '11:00 AM' }, { employee_id: 13, name: 'Ana Ruiz', hourly: true, week_hours: 18, since: '12:00 PM' }],
+      alert: { losing: 34.5, people_on: 3, suggest: [{ employee_id: 11, name: 'Maya Chen', week_hours: 31.5 }], saves_per_hour: 19.6 }, cfg: {}, locations: [], location_id: null, has_pos: true, currency: 'CAD' }); }
+    if (u === '/api/pulse/send-home') return j({ ok: true, sent: 1, no_account: 0, names: 'Maya Chen' });
+    if (u === '/api/ox2/briefing') { console.log('N51', q.url); const days = [...Array(7)].map((_, i) => new Date(Date.now() - (7 - i) * 864e5).toISOString().slice(0, 10));
+      return j({ days, sales: [1800, 2100, 1950, 2400, 2900, 3100, 2650], orders: [120, 140, 130, 160, 190, 210, 176], labor_pct: [28, 27, 29, 26, 24, 23, 25],
+        yesterday: { sales: 2650, orders: 176, last_week: 2400, weekday: 'Tuesday', labor_pct: 25 }, today: { shifts: 3, hours: 22.5, people: 3 },
+        team: [{ start: '07:00', end: '15:00', name: 'Maya C.', role: 'Barista', color: '#22C55E' }, { start: '11:00', end: '19:00', name: 'Leo P.', role: 'Cook', color: '#F59E0B' }, { start: '12:00', end: '18:30', name: 'Ana R.', role: 'Cashier', color: null }],
+        team_more: 0, ar: { open: 1240.5, overdue: 2 }, tools: [{ key: 'reports', label: 'Reports', href: '#/reports' }], currency: 'CAD' }); }
+    if (u === '/api/ai/brief') return j({ brief: '1. **Sales** were up 10% on last Tuesday.\n2. Two invoices are overdue.\n3. Maya is close to 40 hours this week.' });
+    if (u === '/api/checklists') { console.log('N51', q.url); return j({ today: '2026-12-23', checklists: [{ id: 1, name: 'Opening', frequency: 'daily', location: 'Main', items: ['Turn on lights', 'Check fridge temps', 'Count the till'], done_count: 1, run_total: 3, completed_at: null }, { id: 2, name: 'Closing', frequency: 'daily', location: 'Main', items: ['Clean grill', 'Lock doors'], done_count: null, run_total: null, completed_at: null }],
+      history: [{ run_on: '2026-12-22', done_count: 3, total: 3, completed_at: '2026-12-22 15:00:00', name: 'Opening', by_name: 'Maya Chen' }] }); }
+    if (u.startsWith('/api/checklists/1/run')) { console.log('N51', q.method, q.url); globalThis.ck = globalThis.ck || { 0: true }; if (q.method === 'POST') { let b = ''; q.on('data', (c) => (b += c)); q.on('end', () => { const x = JSON.parse(b || '{}'); globalThis.ck[x.index] = !!x.done; j(run()); }); return; }
+      function run() { return { checklist: { id: 1, name: 'Opening', frequency: 'daily' }, run_on: '2026-12-23', items: ['Turn on lights', 'Check fridge temps', 'Count the till'].map((text, index) => ({ index, text, done: globalThis.ck[index] ? { by: 'Ahmed', at: '2026-12-23 14:00:00' } : null })) }; }
+      return j(run()); }
+    if (u === '/api/lm4/street') { console.log('N51', q.url); return j({ now, places: [{ id: 1, name: 'Main shop', address: '10220 104 Ave NW', lat: 53.5461, lng: -113.4938, fence_m: 150 }],
+      people: [{ id: 11, name: 'Maya Chen', title: 'Barista', color: '#22C55E', phone: null, state: 'working', since: now - 6 * 3600, lat: 53.5462, lng: -113.4937, at: now - 120, acc: 20 },
+        { id: 12, name: 'Leo Park', title: 'Cook', color: '#F59E0B', phone: null, state: 'break', since: now - 3 * 3600, lat: 53.5460, lng: -113.4939, at: now - 300, acc: 20 },
+        { id: 13, name: 'Sam Rivera', title: 'Driver', color: '#3B82F6', phone: null, state: 'offsite', since: now - 2 * 3600, lat: 53.5700, lng: -113.5200, at: now - 60, acc: 15 }], cars: [], cars_on: false }); }
+    if (u === '/api/cwt1') { console.log('N51', q.url); const pts = [...Array(24)].map((_, i) => [now - (24 - i) * 3600, 2.5 + Math.sin(i / 3) + (i > 20 ? 4 : 0), 90]);
+      return j({ units: [{ id: 1, name: 'Walk-in cooler', kind: 'walkin', place: 'Kitchen', min_c: 0, max_c: 4, last_c: 6.8, last_w: 95, last_on: 1, last_door: 1, last_at: new Date().toISOString(), battery: 80, state: 'warm', state_since: null, pstate: 'ok', items: 12, value: 860, item_list: [{ id: 1, name: 'Milk 4L', stock_qty: 6 }], points: pts, links: [] },
+        { id: 2, name: 'Chest freezer', kind: 'freezer', place: 'Back', min_c: -25, max_c: -15, last_c: -18.2, last_w: 120, last_on: 1, last_door: null, last_at: new Date().toISOString(), battery: null, state: 'ok', state_since: null, pstate: 'ok', items: 4, value: 320, item_list: [], points: pts.map((p) => [p[0], -18, 120]), links: [] }],
+        events: [{ id: 5, unit_id: 1, unit: 'Walk-in cooler', kind: 'warm', started_at: new Date(Date.now() - 1800000).toISOString(), ended_at: null, peak_c: 6.8, stock_value: 860, handled_at: null, note: null }],
+        kinds: { walkin: 'Walk-in cooler', freezer: 'Freezer' }, safe_week: 97.5 }); }
+    if (u === '/api/cwt1/events/5') return j({ ok: true });
+  }
   // vgt10 car cockpit (CARS=1): one connected Chevrolet with car health.
   if (process.env.CARS && u.startsWith('/api/vehicles/gps')) {
     console.log('CARS', q.method, q.url);
