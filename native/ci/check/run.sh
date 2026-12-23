@@ -42,7 +42,8 @@ if [ -n "$CARS" ]; then
     for k in 1 2 3 4; do adb shell input swipe 540 1800 540 700 400; sleep 1; done; sleep 2; shot 93-report
     has "Car report" && res cars "Car report card" ok 93-report || res cars "Car report card" FAIL 93-report
     has "front left" && res cars "Tyre layout" ok 93-report || res cars "Tyre layout" FAIL 93-report
-    if tap "Lock"; then sleep 2; shot 94-lock-ask; has "Are you sure" && res cars "Lock asks first" ok 94-lock-ask || res cars "Lock asks first" FAIL 94-lock-ask; tap "Cancel"; fi
+    for k in 1 2 3 4 5 6; do has "OENOD CONTROLS" && break; adb shell input swipe 540 700 540 1700 400; sleep 1; done
+    if EXACT=1 tap "Lock"; then sleep 2; shot 94-lock-ask; has "Are you sure" && res cars "Lock asks first" ok 94-lock-ask || res cars "Lock asks first" FAIL 94-lock-ask; tap "Cancel"; fi
   else res cars "Silverado" "NOT FOUND" 90-cars; fi
   [ "$(adb logcat -d | grep -cE "FATAL EXCEPTION|ReactNativeJS.*(TypeError|ReferenceError|Invariant)")" = "0" ] && alive && res cars "No crash" ok - || res cars "No crash" CRASH -
   adb logcat -d | grep -E "FATAL EXCEPTION|ReactNativeJS" | tail -200 > $OUT/logcat-cars.txt

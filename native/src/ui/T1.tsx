@@ -1,7 +1,7 @@
 // T1: building blocks for the built-in tool screens (Invoices, Customers, Expenses, Time clock, Inventory, ...).
 // Same Midnight v6 look as Home and Meet: black page, navy hero card, white pills, dark list cards, bottom sheets.
 import React, { useState } from 'react';
-import { ActivityIndicator, Alert, KeyboardAvoidingView, Modal, Platform, Pressable, RefreshControl, ScrollView, Text, TextInput, View, useWindowDimensions, type TextInputProps, type ViewStyle } from 'react-native';
+import { ActivityIndicator, Alert, KeyboardAvoidingView, Modal, Platform, Pressable, RefreshControl, ScrollView, Text, TextInput, View, useWindowDimensions, type ScrollViewInstance, type TextInputProps, type ViewStyle } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { setStatusBarStyle } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -231,7 +231,7 @@ export function Pick<K extends string>({ label, items, value, onChange }: { labe
 }
 
 /** Bottom sheet over the screen, with a title and a close button. */
-export function Sheet({ open, title, onClose, children, foot }: { open: boolean; title: string; onClose: () => void; children: React.ReactNode; foot?: React.ReactNode }) {
+export function Sheet({ open, title, onClose, children, foot, scrollRef }: { open: boolean; title: string; onClose: () => void; children: React.ReactNode; foot?: React.ReactNode; scrollRef?: React.RefObject<ScrollViewInstance | null> }) {
   const insets = useSafeAreaInsets();
   return (
     <Modal visible={open} transparent animationType="slide" onRequestClose={onClose}>
@@ -246,7 +246,7 @@ export function Sheet({ open, title, onClose, children, foot }: { open: boolean;
               <Icon name="x" size={16} color={V.ink} duo={false} />
             </Pressable>
           </View>
-          <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 20, paddingTop: 8, gap: 14 }}>{children}</ScrollView>
+          <ScrollView ref={scrollRef} keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 20, paddingTop: 8, gap: 14 }}>{children}</ScrollView>
           {foot ? <View style={{ paddingHorizontal: 20, paddingTop: 10, borderTopWidth: 1, borderColor: V.line }}>{foot}</View> : null}
         </View>
       </KeyboardAvoidingView>
