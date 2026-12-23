@@ -2,7 +2,7 @@
 // "OnStar & connected cars" the car controls from oenod.com (lock, unlock, charging). Commands need the
 // owner or an admin, always ask "Are you sure?" first, and a pending command is checked again until the car answers.
 import React, { useEffect, useRef, useState } from 'react';
-import { Alert, Linking, Platform, Pressable, Switch, Text, TextInput, View } from 'react-native';
+import { Alert, Linking, Platform, Pressable, Switch, Text, TextInput, View, type ScrollViewInstance } from 'react-native';
 import { BASE, get, post, put } from '../lib/api';
 import { openTool } from './web';
 import { useLoad } from '../lib/useLoad';
@@ -96,6 +96,9 @@ function CarSheet({ dev, now, onClose }: { dev: Dev | null; now: number; onClose
   const [ferr, setFerr] = useState('');
   const [navOpen, setNavOpen] = useState(false);
   const [repTop, setRepTop] = useState(false);
+  const scroller = useRef<ScrollViewInstance | null>(null);
+  const heroEnd = useRef(0);
+  const showReport = () => { setRepTop(true); setTimeout(() => scroller.current?.scrollTo({ y: heroEnd.current, animated: true }), 120); };
   const [cmd, setCmd] = useState<Cmd | null>(null);
   const [sending, setSending] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -182,7 +185,7 @@ function CarSheet({ dev, now, onClose }: { dev: Dev | null; now: number; onClose
   );
 
   return (
-    <Sheet open={!!dev} title={dev ? title(dev) : ''} onClose={onClose}>
+    <Sheet open={!!dev} title={dev ? title(dev) : ''} onClose={onClose} scrollRef={scroller}>
       {dev ? (
         <>
           {dev.provider !== 'onstar' || !v?.car ? (
@@ -200,6 +203,7 @@ function CarSheet({ dev, now, onClose }: { dev: Dev | null; now: number; onClose
             <>
               {err ? <Text style={{ color: V.mute, fontSize: 13 }}>{err}</Text> : null}
               {v?.car ? (
+                <View onLayout={(e) => { heroEnd.current = e.nativeEvent.layout.y + e.nativeEvent.layout.height; }}>
                 <CarHero name={title(dev)}
                   badges={[st.locked === true ? { text: t('Locked') } : st.locked === false ? { text: t('Unlocked'), tone: 'warn' as const } : { text: t('Connected') },
                     ...(st.charging ? [{ text: t('Charging') }] : st.plugged ? [{ text: t('Plugged in'), tone: 'off' as const }] : []),
@@ -207,8 +211,8 @@ function CarSheet({ dev, now, onClose }: { dev: Dev | null; now: number; onClose
                   checked={v.car.updated_at ? t('Checked {a}', { a: ago(v.car.updated_at, now) }) : undefined}
                   chip={st.h ? { text: rs.verdict, warn: rs.bad > 0 } : { text: t('Connected') }}
                   km={dev.odometer_km && dev.odometer_km > 0 ? `${Math.round(dev.odometer_km).toLocaleString()} km` : ''} address={dev.address}
-                  quick={[{ k: 'pulse', label: t('Health check'), value: st.h ? rs.verdict : t('Not shared'), warn: rs.bad > 0, onPress: () => setRepTop((x) => !x) },
-                    { k: 'fuel', label: ev ? t('Battery') : t('Fuel'), value: fuelV != null ? `${fuelV}%` : t('Not shared'), warn: fuelV != null && fuelV < 15, onPress: () => setRepTop((x) => !x) },
+                  quick={[{ k: 'pulse', label: t('Health check'), value: st.h ? rs.verdict : t('Not shared'), warn: rs.bad > 0, onPress: showReport },
+                    { k: 'fuel', label: ev ? t('Battery') : t('Fuel'), value: fuelV != null ? `${fuelV}%` : t('Not shared'), warn: fuelV != null && fuelV < 15, onPress: showReport },
                     { k: 'wrench', label: t('Service'), value: h.oil != null ? t('Oil {n}%', { n: h.oil }) : t('Reminders'), warn: h.oil != null && h.oil <= 30, onPress: findShop },
                     { k: 'pin', label: t('Find car'), value: dev.address ? t('On the map') : t('Last spot'), onPress: () => { if (map) Linking.openURL(map); } }]}
                   oil={h.oil ?? null} ev={ev} onShop={findShop}
@@ -217,6 +221,7 @@ function CarSheet({ dev, now, onClose }: { dev: Dev | null; now: number; onClose
                     st.h ? { value: String(rs.score), label: t('health score'), tag: { text: rs.bad ? t('Check') : t('Good'), warn: rs.bad > 0 } } : { value: '—', label: t('health score') }]}
                   map={map ? { address: dev.address || t('Last known spot'), updated: t('Updated {a}', { a: ago(dev.fix_at, now) }), onOpen: () => Linking.openURL(map), onWhere: can('destination') ? () => setNavOpen(true) : undefined } : null}
                   keys={keys} makerKeys={makerKeys} makerLabel={v.maker ? t('Opens {a}', { a: v.maker.app }) : t('In your car maker\'s app')} />
+                </View>
               ) : null}
               {v?.car && st.h && repTop ? <CarReport name={title(dev)} tiles={tiles} /> : null}
               {can('destination') && navOpen && !ask ? (
