@@ -1,4 +1,10 @@
-OENOD 4.9
-- OENOD Scan is now in the app: scan documents and receipts, Ava reads them, and receipts become expenses in one tap.
-- More departments from oenod.com in Everything, like gift cards, the help center and wholesale.
-- New safety check: if your company turns it on, OENOD checks that your phone moves while you are clocked in and asks if you are OK, so someone comes if you get hurt.
+OENOD 5.0
+- Much faster: screens open from saved data right away and update in the background.
+- OENOD Scan: scan documents and receipts, Ava reads them, and receipts become expenses in one tap.
+- Safety check: if your company turns it on, OENOD checks that your phone moves while you are clocked in and asks if you are OK.
+- Online booking in the app: today's appointments, check-in, check-out, deposit links.
+- Time clock: Check & fix hours, approve in one tap, approved hours are locked.
+- Cameras: live video with a picture that keeps refreshing, plus Smart Watch info (people in view, staff at the counter, on the phone).
+- Cars: a new car screen with all the buttons in one place and a Car report you can share.
+- Sales team: earnings, training videos and your OENOD email, and calls to your rep ID ring in the app.
+- If OENOD is slow to answer, the app tells you and lets you try again, instead of spinning.
