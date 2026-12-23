@@ -2,7 +2,7 @@
 // maker-app keys (they open the maker's app), and a Car report card with a score ring, gauges, tyres and Share.
 import React from 'react';
 import { Pressable, Share, Text, View } from 'react-native';
-import Svg, { Circle, Defs, Ellipse, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
+import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { t } from '../lib/i18n';
 import { V } from './M6';
 
@@ -18,22 +18,6 @@ const P: Record<string, string[]> = {
 };
 const Ic = ({ k, color, size = 22 }: { k: string; color: string; size?: number }) => (
   <Svg width={size} height={size} viewBox="0 0 24 24">{(P[k] || []).map((d) => <Path key={d} d={d} stroke={color} strokeWidth={1.9} fill="none" strokeLinecap="round" strokeLinejoin="round" />)}</Svg>
-);
-
-const Car = () => (
-  <Svg width="100%" height={92} viewBox="0 0 220 80" preserveAspectRatio="xMidYMid meet">
-    <Defs>
-      <LinearGradient id="gb" x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor="#F4F6FF" /><Stop offset="1" stopColor="#9BA8E6" /></LinearGradient>
-      <LinearGradient id="gw" x1="0" y1="0" x2="1" y2="1"><Stop offset="0" stopColor="#1B2A9E" /><Stop offset="1" stopColor="#050B3A" /></LinearGradient>
-    </Defs>
-    <Ellipse cx="110" cy="72" rx="96" ry="5" fill="rgba(0,0,0,0.28)" />
-    <Path d="M14 58l3-16q2-8 11-9l34-3 17-15q5-4 12-4h66q8 0 12 6l13 15 14 4q8 2 8 11v11z" fill="url(#gb)" />
-    <Path d="M68 30l14-12q3-2 7-2h31v14z" fill="url(#gw)" /><Path d="M126 16h34q5 0 8 4l8 10h-50z" fill="url(#gw)" />
-    <Path d="M20 46h182" stroke="#7E8BD0" strokeWidth={1.2} />
-    <Rect x="190" y="38" width="12" height="5" rx="2.5" fill="#FFE7A3" /><Rect x="16" y="40" width="9" height="4" rx="2" fill="#FF7A7A" />
-    <Circle cx="56" cy="60" r="13" fill="#0A0E2E" /><Circle cx="56" cy="60" r="6" fill="#C9D0F2" />
-    <Circle cx="166" cy="60" r="13" fill="#0A0E2E" /><Circle cx="166" cy="60" r="6" fill="#C9D0F2" />
-  </Svg>
 );
 
 const Badge = ({ text, tone = 'ok' }: { text: string; tone?: 'ok' | 'warn' | 'off' }) => (
@@ -70,7 +54,7 @@ export function CarHero({ name, where, badges, checked, keys, makerKeys, makerLa
       </View>
       <Text style={{ color: '#fff', fontSize: 21, fontWeight: '800', marginTop: 10 }}>{name}</Text>
       {where ? <Text style={{ color: 'rgba(255,255,255,0.8)', fontSize: 12.5 }}>{where}</Text> : null}
-      <View style={{ marginVertical: 6 }}><Car /></View>
+      <View style={{ height: 10 }} />
       {keys.length ? <><Lb text={t('OENOD controls')} /><Dock keys={keys} cols={Math.min(4, keys.length)} /></> : null}
       {makerKeys.length ? <><Lb text={makerLabel} /><Dock keys={makerKeys} maker cols={4} /></> : null}
     </View>
