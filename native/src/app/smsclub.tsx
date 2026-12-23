@@ -59,7 +59,7 @@ export default function SmsClub() {
   const sendNow = () => sure(t('Send this text now?'), t('It goes to {n} people in "{g}". Texts only go out between 9 AM and 8 PM.', { n: pv?.people ?? 0, g: x?.segs.find((s) => s.k === draft?.segment)?.label || '' }), t('Send'), () => save('send'));
   const test = () => run('test', async () => { const r = await post<{ to: string }>('/api/smk1/test', { to: testTo || x?.me_phone, body: draft?.body, link_url: draft?.link_url, code: draft?.code }); sure(t('Test sent'), t('Sent to {p}.', { p: r.to }), t('OK'), () => {}); });
   const addSub = () => run('add', async () => { await post('/api/smk1/subs', nw); setAdd(false); setNw({ first_name: '', phone: '', how: '', consent: false }); subs.refresh(); h.refresh(); });
-  const web = (p: string) => router.push({ pathname: '/web', params: { path: '/sms-marketing' + (p ? '?tab=' + p.slice(1) : ''), title: t('Text marketing') } });
+  const web = (p: string) => router.push({ pathname: '/web', params: { path: '/sms-marketing' + p, title: t('Text marketing') } });
   const c = camp.data?.camp;
 
   return (

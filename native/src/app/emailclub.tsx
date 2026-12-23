@@ -66,7 +66,7 @@ export default function EmailClub() {
   const sendNow = () => sure(t('Send this email now?'), t('It goes to {n} people in "{g}".', { n: people, g: x?.segs.find((s) => s.k === draft?.segment)?.label || '' }), t('Send'), () => save('send'));
   const test = () => run('test', async () => { await post('/api/emk1/test', { to: testTo || x?.me_email, content: draft?.content }); sure(t('Test sent'), t('Check {e}.', { e: testTo || x?.me_email || '' }), t('OK'), () => {}); });
   const addSub = () => run('add', async () => { await post('/api/emk1/subs', nw); setAdd(false); setNw({ first_name: '', email: '', how: '', consent: false }); subs.refresh(); h.refresh(); });
-  const web = (p: string) => router.push({ pathname: '/web', params: { path: '/email-marketing' + (p ? '?tab=' + p.slice(1) : ''), title: t('Email marketing') } });
+  const web = (p: string) => router.push({ pathname: '/web', params: { path: '/email-marketing' + p, title: t('Email marketing') } });
   const setC = (k: keyof Content, v: string) => draft && setDraft({ ...draft, content: { ...draft.content, [k]: v } });
   const c = camp.data?.camp;
 
