@@ -45,6 +45,21 @@ if [ -n "$N51" ]; then
     if EXACT=1 tap "Handle"; then sleep 2; adb shell input text "Door%swas%sopen"; sleep 1; shot 99b-handle; tap "Save to the food-safety log"; sleep 3; shot 99c-handled; has "Mark as handled" && res n51 "Cold watch: handle alert" FAIL 99c-handled || res n51 "Cold watch: handle alert" ok 99c-handled; fi
     if tap "Chest freezer"; then sleep 2; shot 99d-unit; chk "Cold watch: unit details" "Safe range" 99d-unit; tap "Close"; fi
   else res n51 "Cold watch opens" FAIL 99-cold; fi
+  typein(){ P=$(find1 x android.widget.EditText) && adb shell input tap $P && sleep 1 && adb shell input text "$1" && sleep 1 && adb shell input keyevent 111; }
+  # Text marketing
+  if go smsclub "People in your text club"; then shot 101-sms-home; res n51 "Text marketing: club numbers" ok 101-sms-home
+    if tap "Write with Ava"; then sleep 3; typein "Lattes%s20%%s%off%sFriday"; tap "Write it"; sleep 4; shot 101b-sms-draft; chk "Text marketing: Ava writes the text" "Reply STOP" 101b-sms-draft
+      up; tap "Everyone in this group agreed to get texts"; sleep 1; up; EXACT=1 tap "Send now"; sleep 2; shot 101c-sms-ask; chk "Text marketing: Send asks first" "Send this text now?" 101c-sms-ask
+      EXACT=1 tap "Send"; sleep 3; shot 101d-sms-sent; chk "Text marketing: sent" "Sending now" 101d-sms-sent; EXACT=1 tap "OK"; sleep 2; fi
+    for k in 1 2 3 4; do down; done; if EXACT=1 tap "Campaigns"; then sleep 3; tap "Friday lattes"; sleep 3; shot 101e-sms-camp; chk "Text marketing: campaign results" "Bought within 7 days" 101e-sms-camp; adb shell input keyevent 4; sleep 2; fi
+    for k in 1 2 3; do down; done; if EXACT=1 tap "People"; then sleep 3; shot 101f-sms-people; chk "Text marketing: people list" "Sara" 101f-sms-people; fi
+  else shot 101-sms-home; res n51 "Text marketing: club numbers" FAIL 101-sms-home; fi
+  # Email marketing
+  if go emailclub "People in your email club"; then shot 102-email-home; res n51 "Email marketing: club numbers" ok 102-email-home
+    if tap "Write with Ava"; then sleep 3; typein "Holiday%smenu%semail"; tap "Write it"; sleep 6; shot 102b-email-draft; chk "Email marketing: Ava writes it" "Holiday menu is here" 102b-email-draft
+      up; sleep 2; shot 102c-email-preview; chk "Email marketing: preview shows the email" "Our holiday menu" 102c-email-preview; fi
+    for k in 1 2 3 4 5; do down; done; if EXACT=1 tap "Campaigns"; then sleep 3; shot 102d-email-camps; chk "Email marketing: campaigns" "opened" 102d-email-camps; fi
+  else shot 102-email-home; res n51 "Email marketing: club numbers" FAIL 102-email-home; fi
   adb emu geo fix -122.084 37.422 >/dev/null 2>&1; adb shell pm grant com.oenod.app android.permission.ACCESS_FINE_LOCATION >/dev/null 2>&1
   if go clockin "Stand at the clock-in spot"; then shot 100-walkin-look; res n51 "Walk-in: camera check starts" ok 100-walkin-look
     sleep 14; clear_noise; shot 100b-walkin-done; chk "Walk-in: clocked in" "You are clocked in" 100b-walkin-done; chk "Walk-in: Undo offered" "Undo" 100b-walkin-done

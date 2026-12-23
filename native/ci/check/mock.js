@@ -104,6 +104,29 @@ http.createServer((q, r) => {
     if (u === '/api/me/vci1/arrive/9') { globalThis.vn = (globalThis.vn || 0) + 1; const d = globalThis.vn >= 3; const nowS = new Date().toISOString().slice(0, 19).replace('T', ' ');
       return j(d ? { id: 9, state: 'done', message: "You're clocked in.", at: nowS, undo_until: new Date(Date.now() + 600000).toISOString().slice(0, 19).replace('T', ' ') } : { id: 9, state: 'waiting', message: 'Stand at the clock-in spot for a second.', at: null, undo_until: null }); }
     if (u === '/api/me/vci1/undo/9') { console.log('N51', q.method, q.url); return j({ id: 9, state: 'undone', message: 'Undone. You are not clocked in.', at: null, undo_until: null }); }
+    // 5.1 marketing screens: text club (smk1) and email club (emk1).
+    const segs = [{ k: 'all', label: 'Everyone', n: 42 }, { k: 'regulars', label: 'Regulars', n: 12 }, { k: 'new', label: 'New this month', n: 0 }];
+    const st = { n: 40, sent: 40, dl: 39, bad: 1, cl: 9, taps: 11, stops: 1, q: 0, op: 22, opened: 22, clicked: 9, un: 0 };
+    const camp = (id, status, mail) => ({ id, name: id === 1 ? 'Friday lattes' : 'Holiday hours', body: '20% off lattes this Friday. Show this text.', subject: 'Holiday menu is here', tpl_label: 'Offer', link_url: '', code: 'LATTE20', segment: 'all', segment_label: 'Everyone',
+      status, note: null, made_by: 'Ava', n_target: 42, send_at: '2026-12-26 10:00', sent_at: status === 'sent' ? '2026-12-20 11:00' : null, stats: st, sales: 186.5, buyers: 7, replies: 2,
+      text_example: 'Demo Cafe: 20% off lattes this Friday. Show this text. Reply STOP to opt out', people: [{ name: 'Sara', phone: '+1 780 555 0101', status: 'delivered', clicks: 1, sent: '2026-12-20 11:00', clicked: '2026-12-20 11:04' }] });
+    const club = (mail) => ({ company: { name: 'Demo Cafe', slug: 'demo' }, join_url: mail ? 'https://oenod.com/e/demo' : 'https://oenod.com/t/demo',
+      ready: { line: true, line_number: '+1 780 555 0000', cap: 1000, used: 120, ai: true, from: 'Demo Cafe <hello@demo.oenod.com>', own_domain: false }, segs, me_phone: '+1 780 555 0199', me_email: 'owner@demo.test',
+      camps: [camp(1, 'sent'), camp(2, 'scheduled')], chat: [], tpls: [{ k: 'offer', label: 'Offer', desc: 'A deal' }],
+      stats: { subs: 42, new30: 6, stops30: 1, unsubs30: 0, sent: 40, delivered: 39, clicked: 9, opened: 22, dl_rate: 98, click_rate: 23, open_rate: 55, sales: 186.5, buyers: 7 } });
+    if (u === '/api/smk1' || u === '/api/emk1') { console.log('N51', q.url); return j(club(u === '/api/emk1')); }
+    if (u === '/api/smk1/ava') { console.log('N51', q.method, q.url); return j({ reply: 'Here is a short text for Friday.', by: 'ava', draft: { name: 'Friday lattes', body: '20% off lattes this Friday. Show this text.', segment: 'all', link_url: '', code: 'LATTE20', when: '2026-12-26 10:00' },
+      preview: { text: 'Demo Cafe: 20% off lattes this Friday. Show this text. Reply STOP to opt out', chars: 74, segs: 1, people: 42 } }); }
+    if (u === '/api/emk1/ava') { console.log('N51', q.method, q.url); return j({ reply: 'Here is your holiday email.', by: 'ava', people: 42, draft: { name: 'Holiday menu', segment: 'all', when: 'now',
+      content: { tpl: 'offer', theme: 'navy', subject: 'Holiday menu is here', preheader: 'New treats', headline: 'Our holiday menu', body: 'Come try it.', cta: 'See the menu', link_url: '', code: '' } } }); }
+    if (u === '/api/emk1/render') { console.log('N51', q.method, q.url); return j({ html: '<html><body style="font-family:sans-serif;padding:24px"><h1>Our holiday menu</h1><p>Come try it, Sara.</p><a>See the menu</a></body></html>', subject: 'Holiday menu is here', preheader: '', people: 42 }); }
+    if (u === '/api/smk1/campaigns' || u === '/api/emk1/campaigns') { console.log('N51', q.method, q.url); return j({ camp: camp(3, 'sending') }); }
+    if (/^\/api\/(smk1|emk1)\/campaigns\/\d+$/.test(u)) { console.log('N51', q.url); return j({ camp: camp(+u.split('/').pop(), u.endsWith('/2') ? 'scheduled' : 'sent') }); }
+    if (/^\/api\/(smk1|emk1)\/campaigns\/\d+\/cancel$/.test(u)) { console.log('N51', q.method, q.url); return j({ ok: true }); }
+    if (u === '/api/smk1/test' || u === '/api/emk1/test') { console.log('N51', q.method, q.url); return j({ ok: true, to: '+1 780 555 0199' }); }
+    if (u === '/api/smk1/subs' || u === '/api/emk1/subs') { console.log('N51', q.method, q.url);
+      if (q.method === 'POST') return j({ ok: true, id: 7 });
+      return j({ subs: [{ id: 1, first_name: 'Sara', phone: '+1 780 555 0101', email: 'sara@test.ca', status: 'active', source: 'qr', joined: '2026-12-01', texts: 3, taps: 2 }], counts: { active: 42, stopped: 1 }, loyalty_ready: false }); }
   }
   // vgt10 car cockpit (CARS=1): one connected Chevrolet with car health.
   if (process.env.CARS && u.startsWith('/api/vehicles/gps')) {
