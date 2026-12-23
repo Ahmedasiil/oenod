@@ -24,6 +24,21 @@ echo -e "where\tbutton\tresult\tshot" > $OUT/results.tsv
 res(){ echo -e "$1\t$2\t$3\t$4" >> $OUT/results.tsv; }
 
 # 5.0 OENOD Sales: a sales rep signs in and lands on the sales section (phone, then tablet size).
+if [ -n "$CAMS" ]; then
+  adb logcat -c
+  launch; sleep 6
+  adb shell am start -W -a android.intent.action.VIEW -d "oenod://cameras" $PKG >/dev/null 2>&1; sleep 12; clear_noise; shot 70-cameras
+  if tap "Front door"; then sleep 6; shot 71-front-early; sleep 40; shot 72-front-after-live-fails
+    grep -q "snapshot" $OUT/mock.log && res cams "Picture shows while live starts" ok 71-front-early || res cams "Picture shows while live starts" FAIL 71-front-early
+    has "Camera not answering" && res cams "Falls back to pictures when live fails" FAIL 72-front-after-live-fails || res cams "Falls back to pictures when live fails" ok 72-front-after-live-fails
+    adb shell input keyevent BACK; sleep 3
+  else res cams "Front door" "NOT FOUND" -; fi
+  if tap "Kitchen"; then sleep 8; shot 73-kitchen; has "Picture refreshes" && res cams "Pictures-only camera" ok 73-kitchen || res cams "Pictures-only camera" FAIL 73-kitchen; adb shell input keyevent BACK; sleep 3; else res cams "Kitchen" "NOT FOUND" -; fi
+  [ "$(adb logcat -d | grep -cE "FATAL EXCEPTION|ReactNativeJS.*(TypeError|ReferenceError|Invariant)")" = "0" ] && alive && res cams "No crash" ok - || res cams "No crash" CRASH -
+  adb logcat -d | grep -E "FATAL EXCEPTION|ReactNativeJS" | tail -200 > $OUT/logcat-cams.txt
+  exit 0
+fi
+
 if [ -n "$BOOK" ]; then
   adb logcat -c
   go(){ adb shell am start -W -a android.intent.action.VIEW -d "oenod://$1" $PKG >/dev/null 2>&1; sleep 12; clear_noise; }

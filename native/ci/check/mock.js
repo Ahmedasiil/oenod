@@ -67,6 +67,26 @@ http.createServer((q, r) => {
     up.on('error', (e) => { r.writeHead(502); r.end(String(e)); }); up.end();
     return;
   }
+  // 5.1 cameras (CAMS=1): camera 1 has live but its stream is missing (app must fall back to pictures, never black);
+  // camera 2 has pictures only. Snapshot = a striped test picture.
+  if (process.env.CAMS && u.startsWith('/api/cams')) {
+    console.log('CAMS', q.method, q.url);
+    if (u === '/api/cams') return j({ active: true, perms: { live: true, saved: true, manage: true }, retention_days: 30, counts: { cameras: 2, speakers: 0, saves: 0 }, locations: [],
+      devices: [{ id: 1, type: 'camera', name: 'Front door', area: 'Entrance', status: 'online', last_ok_at: null, last_error: null, has_snapshot: true, has_live: true, location_id: null },
+        { id: 2, type: 'camera', name: 'Kitchen', area: 'Back', status: 'online', last_ok_at: null, last_error: null, has_snapshot: true, has_live: false, location_id: null }] });
+    if (u === '/api/cams/saves') return j({ saves: [] });
+    if (/^\/api\/cams\/devices\/\d+\/live$/.test(u)) return j({ src: 'cams/hls/1/missing', audio: false, masks: [] });
+    if (/^\/api\/cams\/devices\/\d+\/snapshot$/.test(u)) {
+      const zlib = require('zlib'); const W = 160, H = 90; const raw = Buffer.alloc((W * 3 + 1) * H); const k = Math.floor(Date.now() / 1000) % 2;
+      for (let y = 0; y < H; y++) { raw[y * (W * 3 + 1)] = 0; for (let x = 0; x < W; x++) { const o = y * (W * 3 + 1) + 1 + x * 3; const on = ((x >> 4) + (y >> 4) + k) % 2; raw[o] = on ? 30 : 220; raw[o + 1] = on ? 60 : 160; raw[o + 2] = on ? 160 : 40; } }
+      const crc = (buf) => { let c, t = []; for (let n = 0; n < 256; n++) { c = n; for (let i = 0; i < 8; i++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } c = 0xffffffff; for (const v of buf) c = t[(c ^ v) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
+      const chunk = (ty, d) => { const l = Buffer.alloc(4); l.writeUInt32BE(d.length); const td = Buffer.concat([Buffer.from(ty), d]); const c = Buffer.alloc(4); c.writeUInt32BE(crc(td)); return Buffer.concat([l, td, c]); };
+      const ih = Buffer.alloc(13); ih.writeUInt32BE(W, 0); ih.writeUInt32BE(H, 4); ih[8] = 8; ih[9] = 2;
+      const png = Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ih), chunk('IDAT', zlib.deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]);
+      r.writeHead(200, { 'content-type': 'image/png' }); return r.end(png);
+    }
+    if (u.startsWith('/api/cams/hls/')) { r.writeHead(404); return r.end(); }
+  }
   let b = []; q.on('data', (c) => b.push(c)); q.on('end', () => setTimeout(() => {
     console.log('API', q.method, q.url);
     const OUT = process.env.GITHUB_WORKSPACE ? process.env.GITHUB_WORKSPACE + '/out' : '.';
