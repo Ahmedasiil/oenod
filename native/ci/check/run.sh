@@ -42,7 +42,7 @@ if [ -n "$CARS" ]; then
     for k in 1 2 3 4; do adb shell input swipe 540 1800 540 700 400; sleep 1; done; sleep 2; shot 93-report
     has "Car report" && res cars "Car report card" ok 93-report || res cars "Car report card" FAIL 93-report
     has "front left" && res cars "Tyre layout" ok 93-report || res cars "Tyre layout" FAIL 93-report
-    for k in 1 2 3 4 5 6 7 8; do EXACT=1 has "Unlock" && break; adb shell input swipe 540 700 540 1500 400; sleep 1; done
+    for k in 1 2 3 4 5 6 7 8; do EXACT=1 has "Unlock" && break; adb shell input swipe 540 700 540 1500 400; sleep 1; done; adb shell input swipe 540 700 540 1300 600; sleep 3
     if EXACT=1 tap "Lock"; then sleep 2; shot 94-lock-ask; has "Are you sure" && res cars "Lock asks first" ok 94-lock-ask || res cars "Lock asks first" FAIL 94-lock-ask; tap "Cancel"; fi
   else res cars "Silverado" "NOT FOUND" 90-cars; fi
   [ "$(adb logcat -d | grep -cE "FATAL EXCEPTION|ReactNativeJS.*(TypeError|ReferenceError|Invariant)")" = "0" ] && alive && res cars "No crash" ok - || res cars "No crash" CRASH -
