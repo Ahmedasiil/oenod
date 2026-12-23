@@ -26,6 +26,8 @@ const NATIVE: [RegExp, (m: RegExpMatchArray) => string][] = [
   [/^\/checklists$/, () => '/checklists'],
   [/^\/live-map$/, () => '/livemap'],
   [/^\/cold-watch$/, () => '/coldwatch'],
+  [/^\/sms-marketing$/, () => '/smsclub'],
+  [/^\/email-marketing$/, () => '/emailclub'],
   // 5.1: these already had native screens; the All tools tiles now open them.
   [/^\/receipts$/, () => '/expenses'],
   [/^\/profile\/wallet$/, () => '/card'],
