@@ -100,6 +100,7 @@ export async function stopTracking() {
 }
 
 let fgTimer: ReturnType<typeof setInterval> | null = null;
+let fgBusy = false; // 5.1: one location report at a time, even when the server is slow
 
 /**
  * Starts or stops location reports to match what the server says. Call after every clock
@@ -125,7 +126,7 @@ export async function syncTracking(): Promise<GeoMe | null> {
     // Web, and iPhone (3.7, App Store rule 2.5.4: no location while the app is closed): report every
     // ping_sec seconds while the app is open. The server flags the gap when it is closed.
     if (native) await stopTracking(); // a phone that ran the old background reports turns them off
-    if (!fgTimer) fgTimer = setInterval(async () => { const f = await currentFix(); await ping(f.lat != null ? { ...f, status: 'ok', background: false } : { status: f.location_status, background: false }); }, Math.max(30, me.ping_sec || 60) * 1000);
+    if (!fgTimer) fgTimer = setInterval(async () => { if (fgBusy) return; fgBusy = true; try { const f = await currentFix(); await ping(f.lat != null ? { ...f, status: 'ok', background: false } : { status: f.location_status, background: false }); } catch { /* next tick */ } finally { fgBusy = false; } }, Math.max(30, me.ping_sec || 60) * 1000);
     return me;
   }
   if (await isTracking()) return me;
