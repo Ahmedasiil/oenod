@@ -49,7 +49,7 @@ async function raw(method: string, path: string, body?: unknown): Promise<{ stat
     res = await fetch(BASE + path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body), credentials: 'include', signal: ctl.signal });
   } catch {
     clearTimeout(timer);
-    if (ctl.signal.aborted) throw new ApiError(0, 'OENOD is taking too long to answer. Your last saved info is still shown. Try again in a moment.');
+    if (ctl.signal.aborted) throw new ApiError(0, 'OENOD is taking too long to answer. Try again in a moment.');
     throw new ApiError(0, 'No internet connection. Check your connection and try again.');
   }
   let data: any = null;

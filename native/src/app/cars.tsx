@@ -2,23 +2,25 @@
 // "OnStar & connected cars" the car controls from oenod.com (lock, unlock, charging). Commands need the
 // owner or an admin, always ask "Are you sure?" first, and a pending command is checked again until the car answers.
 import React, { useEffect, useRef, useState } from 'react';
-import { Linking, Pressable, Switch, Text, TextInput, View } from 'react-native';
+import { Linking, Platform, Pressable, Switch, Text, TextInput, View } from 'react-native';
 import { BASE, get, post, put } from '../lib/api';
 import { openTool } from './web';
 import { useLoad } from '../lib/useLoad';
 import { t } from '../lib/i18n';
 import { V } from '../ui/M6';
 import { Btn, Card, Chips, Dot, Hero, Item, None, Sheet, State, Tag, ToolPage } from '../ui/T1';
+import { CarHero, CarReport, carTiles, type Key } from '../ui/CarCockpit';
 
 type Dev = { id: number; provider: string; name: string; vehicle_name: string | null; plate: string | null; lat: number | null; lng: number | null; speed_kmh: number | null;
   fix_at: string | null; odometer_km: number | null; fuel_pct: number | null; ignition: number | boolean | null; address: string | null; hidden: number | null; first_name: string | null; last_name: string | null };
 type List = { devices: Dev[]; admin: boolean; now: string };
 type Hl = { doors_open?: number | null; windows_open?: number | null; open?: string[]; warnings?: string[]; dtc?: number | null; tires_kpa?: number[]; tires_low?: boolean; v12_pct?: number | null; v12?: string | null;
   speed?: number | null; gear?: string | null; online?: boolean | null; asleep?: boolean | null; sentry?: boolean | null; sentry_name?: string | null; home?: boolean | null; service?: boolean | null;
-  in_c?: number | null; out_c?: number | null; hvac?: boolean | null; fuel?: number | null };
+  in_c?: number | null; out_c?: number | null; hvac?: boolean | null; fuel?: number | null; fuel_km?: number | null; oil?: number | null };
 type St = { locked?: boolean | null; charging?: boolean | null; plugged?: boolean | null; soc?: number | null; range_km?: number | null; limit?: number | null; ev?: boolean; at?: string | null; h?: Hl; sched?: string | null };
 type Act = 'lock' | 'unlock' | 'charge_start' | 'charge_stop' | 'charge_limit' | 'port_open' | 'port_close' | 'destination' | 'schedule' | 'schedule_off';
-type CarView = { tier?: '' | 'basic' | 'premium'; locked_out?: Act[]; car: { state: St; mode: string; updated_at: string | null; needs_ok: boolean } | null; actions: Act[]; admin: boolean;
+type CarView = { tier?: '' | 'basic' | 'premium'; locked_out?: Act[]; cant?: Act[]; needs_perm?: Act[]; maker?: { make: string; brand: string; app: string } | null; // vgt10
+  car: { state: St; mode: string; updated_at: string | null; needs_ok: boolean } | null; actions: Act[]; admin: boolean;
   log: { id: number; action: string; value: number | null; status: string; message: string | null; created_at: string; by_name: string | null }[] };
 type Cmd = { id: number; status: 'done' | 'pending' | 'failed'; message: string; retry_s?: number };
 
@@ -92,12 +94,13 @@ function CarSheet({ dev, now, onClose }: { dev: Dev | null; now: number; onClose
   const [sStart, setSStart] = useState('23:00');
   const [sStop, setSStop] = useState('06:00');
   const [ferr, setFerr] = useState('');
+  const [navOpen, setNavOpen] = useState(false);
   const [cmd, setCmd] = useState<Cmd | null>(null);
   const [sending, setSending] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const load = (id: number) => get<CarView>(`/api/vehicles/gps/device/${id}/car`).then((r) => { setV(r); setErr(null); }).catch((e) => setErr(e?.message || t('Could not load this car.')));
   useEffect(() => {
-    setV(null); setErr(null); setAsk(null); setCmd(null); setDest(''); setFerr('');
+    setV(null); setErr(null); setAsk(null); setCmd(null); setDest(''); setFerr(''); setNavOpen(false);
     if (dev && dev.provider === 'onstar') { load(dev.id); get<{ places: Place[] }>('/api/vehicles/gps/places').then((r) => setPlaces(r.places || [])).catch(() => setPlaces([])); }
     return () => { if (timer.current) clearTimeout(timer.current); };
   }, [dev?.id]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -131,7 +134,8 @@ function CarSheet({ dev, now, onClose }: { dev: Dev | null; now: number; onClose
   if (h.dtc) health.push([t('{n} engine codes', { n: h.dtc }), 'bad']);
   if (h.tires_kpa?.length) health.push([t('Tires {p} kPa', { p: h.tires_kpa.join(' · ') }), h.tires_low ? 'bad' : 'good']);
   if (h.v12_pct != null) health.push([t('12V battery {n}%', { n: h.v12_pct }), h.v12_pct < 50 ? 'warn' : 'good']);
-  if (h.fuel != null) health.push([t('Fuel {n}%', { n: Math.round(h.fuel) }), h.fuel < 15 ? 'warn' : 'good']);
+  if (h.fuel != null) health.push([h.fuel_km ? t('Fuel {n}% · {k} km', { n: Math.round(h.fuel), k: h.fuel_km }) : t('Fuel {n}%', { n: Math.round(h.fuel) }), h.fuel < 15 ? 'warn' : 'good']);
+  if (h.oil != null) health.push([h.oil <= 15 ? t('Oil change due ({n}%)', { n: h.oil }) : t('Oil life {n}%', { n: h.oil }), h.oil <= 15 ? 'bad' : h.oil <= 30 ? 'warn' : 'good']); // vgt10
   if (h.speed) health.push([t('Moving · {n} km/h', { n: h.speed }), 'warn']);
   if (h.sentry != null) health.push([h.sentry ? t('{s} on', { s: h.sentry_name || t('Guard mode') }) : t('{s} off', { s: h.sentry_name || t('Guard mode') }), h.sentry ? 'good' : 'warn']);
   if (h.home) health.push([t('At home'), 'good']);
@@ -147,6 +151,17 @@ function CarSheet({ dev, now, onClose }: { dev: Dev | null; now: number; onClose
     setFerr(''); setAsk({ act: 'schedule', start: sStart, stop: sStop });
   };
   const can = (a: Act) => !!v?.admin && !!v.actions.includes(a);
+  // vgt10: remote start, horn, lights and climate only work in the maker's own app, so this opens it (App Store / Play search shows Open when installed).
+  const openMaker = () => { const q = encodeURIComponent(v?.maker?.app || ''); Linking.openURL(Platform.OS === 'ios' ? `itms-apps://search.itunes.apple.com/WebObjects/MZSearch.woa/wa/search?media=software&term=${q}` : `https://play.google.com/store/search?c=apps&q=${q}`).catch(() => null); };
+  const k = (a: Act, label: string, ic: string, on?: boolean): Key[] => (can(a) ? [{ k: ic, label, on, onPress: () => setAsk(a === 'charge_limit' ? { act: a, percent: 80 } : { act: a }) }] : []);
+  const keys: Key[] = [...k('lock', t('Lock'), 'lock', st.locked === true), ...k('unlock', t('Unlock'), 'unlock', st.locked === false),
+    ...(can('destination') ? [{ k: 'nav', label: t('Navigate'), on: navOpen, onPress: () => setNavOpen((o) => !o) }] : []),
+    ...(st.charging ? [] : k('charge_start', t('Charge'), 'charge_start')), ...(st.charging ? k('charge_stop', t('Stop'), 'charge_stop') : []),
+    ...k('port_open', t('Open port'), 'port_open'), ...k('port_close', t('Close port'), 'port_close')];
+  const gm = !!v?.maker && ['CHEVROLET', 'GMC', 'CADILLAC', 'BUICK'].includes(v.maker.make);
+  const makerKeys: Key[] = v?.car && v.maker ? ([['start', t('Start'), true], ['stop', t('Stop engine')], ['horn', t('Horn & alarm')], ['flash', t('Flash lights')], ['dark', t('Lights off')], ['climate', t('Climate')],
+    ...(gm ? [['trailer', t('Trailer unlock')], ['tlight', t('Trailer lights')]] : [])] as [string, string, boolean?][]).map(([ic, label, go]) => ({ k: ic, label, go, onPress: openMaker })) : [];
+  const names = (ks?: Act[]) => [...new Set((ks || []).map((a) => t(NAME[a] || a)))].join(', ');
   const map = dev && dev.lat != null && dev.lng != null ? `https://www.google.com/maps/search/?api=1&query=${dev.lat},${dev.lng}` : null;
   const row = (k: string, val: string) => (
     <View key={k} style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 6 }}>
@@ -158,35 +173,35 @@ function CarSheet({ dev, now, onClose }: { dev: Dev | null; now: number; onClose
     <Sheet open={!!dev} title={dev ? title(dev) : ''} onClose={onClose}>
       {dev ? (
         <>
-          <View>
-            {row(t('Last seen'), ago(dev.fix_at, now))}
-            {dev.address ? row(t('Where'), dev.address) : null}
-            {row(t('Speed'), `${Math.round(dev.speed_kmh || 0)} km/h`)}
-            {dev.odometer_km != null ? row(t('Odometer'), `${Math.round(dev.odometer_km).toLocaleString()} km`) : null}
-            {dev.fuel_pct != null ? row(t('Fuel'), `${Math.round(dev.fuel_pct)}%`) : null}
-          </View>
+          {dev.provider !== 'onstar' || !v?.car ? (
+            <View>
+              {row(t('Last seen'), ago(dev.fix_at, now))}
+              {dev.address ? row(t('Where'), dev.address) : null}
+              {row(t('Speed'), `${Math.round(dev.speed_kmh || 0)} km/h`)}
+              {dev.odometer_km != null ? row(t('Odometer'), `${Math.round(dev.odometer_km).toLocaleString()} km`) : null}
+              {dev.fuel_pct != null ? row(t('Fuel'), `${Math.round(dev.fuel_pct)}%`) : null}
+            </View>
+          ) : null}
           {map ? <Btn text={t('Open in Maps')} icon="pin" onPress={() => Linking.openURL(map)} /> : null}
 
           {dev.provider === 'onstar' ? (
             <>
               {err ? <Text style={{ color: V.mute, fontSize: 13 }}>{err}</Text> : null}
               {v?.car ? (
-                <View>
-                  {st.locked != null ? row(t('Doors'), st.locked ? t('Locked') : t('Unlocked')) : null}
-                  {st.ev && st.soc != null ? row(t('Battery'), `${st.soc}%${st.range_km != null ? ` · ${st.range_km} km` : ''}`) : null}
-                  {st.ev && st.charging != null ? row(t('Charging'), st.charging ? t('Yes') : st.plugged ? t('Plugged in') : t('No')) : null}
-                  {st.ev && st.limit != null ? row(t('Charge limit'), `${st.limit}%`) : null}
-                  {v.car.mode === 'simulated' ? <Tag text={t('Test car')} tone="info" /> : null}
+                <CarHero name={title(dev)} where={[dev.address, dev.odometer_km && dev.odometer_km > 0 ? `${Math.round(dev.odometer_km).toLocaleString()} km` : ''].filter(Boolean).join(' · ')}
+                  badges={[st.locked === true ? { text: t('Locked') } : st.locked === false ? { text: t('Unlocked'), tone: 'warn' as const } : { text: t('Connected') },
+                    ...(st.charging ? [{ text: t('Charging') }] : st.plugged ? [{ text: t('Plugged in'), tone: 'off' as const }] : []),
+                    ...(v.car.mode === 'simulated' ? [{ text: t('Practice car'), tone: 'off' as const }] : [])]}
+                  checked={v.car.updated_at ? t('Checked {a}', { a: ago(v.car.updated_at, now) }) : undefined}
+                  keys={keys} makerKeys={makerKeys} makerLabel={v.maker ? t('In the {a} app', { a: v.maker.app }) : t('In your car maker\'s app')} />
+              ) : null}
+              {v?.car ? (
+                <View style={{ padding: 12, borderRadius: 14, backgroundColor: V.surf2, borderWidth: 1, borderColor: V.line }}>
+                  <Text style={{ color: V.mute, fontSize: 12.5, lineHeight: 18 }}>{v.maker ? t('Start, horn, lights and climate run in the {a} app. {b} doesn\'t let outside apps like OENOD send them, so those buttons open it.', { a: v.maker.app, b: v.maker.brand })
+                    : t('Start, horn, lights and climate run in your car maker\'s own app. Car makers don\'t let outside apps like OENOD send them.')}</Text>
                 </View>
               ) : null}
-              {health.length ? (
-                <View style={{ gap: 8 }}>
-                  <Text style={{ color: V.faint, fontSize: 11.5, fontWeight: '700', letterSpacing: 1.2 }}>{t('CAR HEALTH')}</Text>
-                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-                    {health.map(([txt, tn]) => <Tag key={txt} text={txt} tone={tn} />)}
-                  </View>
-                </View>
-              ) : null}
+              {v?.car && st.h ? <CarReport name={title(dev)} tiles={carTiles(st, dev.odometer_km, dev.fuel_pct)} /> : null}
               {cmd ? <Tag text={cmd.message} tone={cmd.status === 'done' ? 'good' : cmd.status === 'failed' ? 'bad' : 'info'} /> : null}
 
               {ask ? (
@@ -209,18 +224,8 @@ function CarSheet({ dev, now, onClose }: { dev: Dev | null; now: number; onClose
               ) : v && cmd?.status !== 'pending' ? (
                 v.admin ? (
                   <View style={{ gap: 10 }}>
-                    {can('lock') ? <Btn text={t('Lock')} icon="shield" kind="blue" onPress={() => setAsk({ act: 'lock' })} /> : null}
-                    {can('unlock') ? <Btn text={t('Unlock')} icon="shield" kind="red" onPress={() => setAsk({ act: 'unlock' })} /> : null}
-                    {can('charge_start') && !st.charging ? <Btn text={t('Start charging')} icon="spark" onPress={() => setAsk({ act: 'charge_start' })} /> : null}
-                    {can('charge_stop') && st.charging ? <Btn text={t('Stop charging')} icon="spark" onPress={() => setAsk({ act: 'charge_stop' })} /> : null}
                     {can('charge_limit') ? <Btn text={t('Set charge limit')} icon="spark" onPress={() => setAsk({ act: 'charge_limit', percent: st.limit && LIMITS.includes(st.limit) ? st.limit : 80 })} /> : null}
-                    {can('port_open') || can('port_close') ? (
-                      <View style={{ flexDirection: 'row', gap: 10 }}>
-                        {can('port_open') ? <Btn text={t('Open port')} icon="spark" onPress={() => setAsk({ act: 'port_open' })} style={{ flex: 1 }} /> : null}
-                        {can('port_close') ? <Btn text={t('Close port')} icon="spark" onPress={() => setAsk({ act: 'port_close' })} style={{ flex: 1 }} /> : null}
-                      </View>
-                    ) : null}
-                    {can('destination') ? (
+                    {can('destination') && navOpen ? (
                       <View style={{ gap: 8 }}>
                         <Text style={{ color: V.mute, fontSize: 12.5, fontWeight: '600' }}>{t('Send a destination to the car')}</Text>
                         <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
@@ -261,6 +266,8 @@ function CarSheet({ dev, now, onClose }: { dev: Dev | null; now: number; onClose
                         <Btn text={t('See plans')} kind="blue" onPress={() => openTool('/plan', t('Plan'))} />
                       </View>
                     ) : null}
+                    {v.needs_perm?.length ? <Text style={{ color: V.mute, fontSize: 13 }}>{t('{a} needs your OK: connect the car again on oenod.com and allow it.', { a: names(v.needs_perm) })}</Text> : null}
+                    {v.cant?.length ? <Text style={{ color: V.mute, fontSize: 13 }}>{t('This car can\'t: {a}. These are for electric and plug-in cars.', { a: names(v.cant) })}</Text> : null}
                     {v.car?.needs_ok ? <Text style={{ color: V.mute, fontSize: 13, textAlign: 'center' }}>{t('To control this car, connect it again on oenod.com and allow car controls.')}</Text> : null}
                   </View>
                 ) : <Text style={{ color: V.mute, fontSize: 13, textAlign: 'center' }}>{t('Only the owner or an admin can lock, unlock or charge this car.')}</Text>

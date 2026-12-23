@@ -24,6 +24,25 @@ echo -e "where\tbutton\tresult\tshot" > $OUT/results.tsv
 res(){ echo -e "$1\t$2\t$3\t$4" >> $OUT/results.tsv; }
 
 # 5.0 OENOD Sales: a sales rep signs in and lands on the sales section (phone, then tablet size).
+# vgt10 car cockpit (CARS=1)
+if [ -n "$CARS" ]; then
+  adb logcat -c
+  launch; sleep 6
+  for k in 1 2 3; do adb shell am start -W -a android.intent.action.VIEW -d "oenod://cars" $PKG >/dev/null 2>&1; sleep 10; clear_noise; has "Silverado" && break; launch; sleep 6; done; shot 90-cars
+  if tap "Silverado"; then sleep 6; shot 91-cockpit
+    has "OENOD controls" && res cars "Cockpit with controls dock" ok 91-cockpit || res cars "Cockpit with controls dock" FAIL 91-cockpit
+    has "Horn & alarm" && res cars "myChevrolet keys" ok 91-cockpit || res cars "myChevrolet keys" FAIL 91-cockpit
+    if tap "Navigate"; then sleep 3; shot 92-navigate; has "Send a destination" && res cars "Navigate opens destination" ok 92-navigate || res cars "Navigate opens destination" FAIL 92-navigate; fi
+    for k in 1 2 3 4; do adb shell input swipe 540 1800 540 700 400; sleep 1; done; sleep 2; shot 93-report
+    has "Car report" && res cars "Car report card" ok 93-report || res cars "Car report card" FAIL 93-report
+    has "front left" && res cars "Tyre layout" ok 93-report || res cars "Tyre layout" FAIL 93-report
+    if tap "Lock"; then sleep 2; shot 94-lock-ask; has "Are you sure" && res cars "Lock asks first" ok 94-lock-ask || res cars "Lock asks first" FAIL 94-lock-ask; tap "Cancel"; fi
+  else res cars "Silverado" "NOT FOUND" 90-cars; fi
+  [ "$(adb logcat -d | grep -cE "FATAL EXCEPTION|ReactNativeJS.*(TypeError|ReferenceError|Invariant)")" = "0" ] && alive && res cars "No crash" ok - || res cars "No crash" CRASH -
+  adb logcat -d | grep -E "FATAL EXCEPTION|ReactNativeJS" | tail -200 > $OUT/logcat-cars.txt
+  exit 0
+fi
+
 # 5.1 slow server (SLOW=1): the server hangs; screens must stop waiting, say so clearly, not repeat calls, and recover.
 if [ -n "$SLOW" ]; then
   adb logcat -c

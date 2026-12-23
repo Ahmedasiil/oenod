@@ -67,6 +67,18 @@ http.createServer((q, r) => {
     up.on('error', (e) => { r.writeHead(502); r.end(String(e)); }); up.end();
     return;
   }
+  // vgt10 car cockpit (CARS=1): one connected Chevrolet with car health.
+  if (process.env.CARS && u.startsWith('/api/vehicles/gps')) {
+    console.log('CARS', q.method, q.url);
+    if (u === '/api/vehicles/gps') return j({ admin: true, now: new Date().toISOString(), devices: [{ id: 1, provider: 'onstar', name: 'Silverado', vehicle_name: '2024 Chevrolet Silverado', plate: 'CBX 1234', lat: 53.54, lng: -113.49, speed_kmh: 0,
+      fix_at: new Date(Date.now() - 120000).toISOString(), odometer_km: 41250, fuel_pct: 62, ignition: 0, address: '10220 104 Ave NW, Edmonton', hidden: 0, first_name: 'Sam', last_name: 'Rivera' }] });
+    if (u === '/api/vehicles/gps/alerts') return j({ tier: 'premium', kinds: [], items: [], admin: true, live: true });
+    if (u === '/api/vehicles/gps/places') return j({ places: [{ id: 1, name: 'Shop', address: '10220 104 Ave NW', lat: 53.54, lng: -113.49 }] });
+    if (u === '/api/vehicles/gps/device/1/car') return j({ tier: 'premium', admin: true, actions: ['lock', 'unlock', 'destination'], cant: ['charge_start', 'port_open'], needs_perm: [], locked_out: [],
+      maker: { make: 'CHEVROLET', brand: 'Chevrolet', app: 'myChevrolet' }, log: [],
+      car: { mode: 'live', updated_at: new Date(Date.now() - 300000).toISOString(), needs_ok: false, state: { locked: true, ev: false,
+        h: { doors_open: 0, windows_open: 0, warnings: [], dtc: 0, tires_kpa: [241, 238, 186, 240], tires_low: true, v12_pct: 82, fuel: 62, fuel_km: 540, oil: 24, in_c: 4, out_c: -12 } } } });
+  }
   // 5.1 cameras (CAMS=1): camera 1 has live but its stream is missing (app must fall back to pictures, never black);
   // camera 2 has pictures only. Snapshot = a striped test picture.
   if (process.env.CAMS && u.startsWith('/api/cams')) {
