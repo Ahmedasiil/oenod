@@ -195,6 +195,26 @@ function CarSheet({ dev, now, onClose }: { dev: Dev | null; now: number; onClose
                   checked={v.car.updated_at ? t('Checked {a}', { a: ago(v.car.updated_at, now) }) : undefined}
                   keys={keys} makerKeys={makerKeys} makerLabel={v.maker ? t('In the {a} app', { a: v.maker.app }) : t('In your car maker\'s app')} />
               ) : null}
+              {can('destination') && navOpen && !ask ? (
+                <View style={{ gap: 8 }}>
+                  <Text style={{ color: V.mute, fontSize: 12.5, fontWeight: '600' }}>{t('Send a destination to the car')}</Text>
+                  <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
+                    <TextInput value={dest} onChangeText={setDest} placeholder={t('Address')} placeholderTextColor={V.faint} accessibilityLabel={t('Address')}
+                      style={{ flex: 1, minHeight: 48, borderRadius: 14, paddingHorizontal: 14, backgroundColor: V.surf2, color: V.ink, fontSize: 15, borderWidth: 1, borderColor: V.line }} />
+                    <Btn text={t('Send')} icon="send" onPress={goDest} />
+                  </View>
+                  {places.length ? (
+                    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                      {places.slice(0, 8).map((pl) => (
+                        <Pressable key={pl.id} onPress={() => setAsk({ act: 'destination', lat: pl.lat, lng: pl.lng, label: pl.name })} accessibilityRole="button"
+                          style={{ paddingVertical: 8, paddingHorizontal: 12, borderRadius: 99, backgroundColor: V.surf2, borderWidth: 1, borderColor: V.line }}>
+                          <Text style={{ color: V.ink, fontSize: 13, fontWeight: '600' }}>{pl.name}</Text>
+                        </Pressable>
+                      ))}
+                    </View>
+                  ) : null}
+                </View>
+              ) : null}
               {v?.car ? (
                 <View style={{ padding: 12, borderRadius: 14, backgroundColor: V.surf2, borderWidth: 1, borderColor: V.line }}>
                   <Text style={{ color: V.mute, fontSize: 12.5, lineHeight: 18 }}>{v.maker ? t('Start, horn, lights and climate run in the {a} app. {b} doesn\'t let outside apps like OENOD send them, so those buttons open it.', { a: v.maker.app, b: v.maker.brand })
@@ -225,26 +245,6 @@ function CarSheet({ dev, now, onClose }: { dev: Dev | null; now: number; onClose
                 v.admin ? (
                   <View style={{ gap: 10 }}>
                     {can('charge_limit') ? <Btn text={t('Set charge limit')} icon="spark" onPress={() => setAsk({ act: 'charge_limit', percent: st.limit && LIMITS.includes(st.limit) ? st.limit : 80 })} /> : null}
-                    {can('destination') && navOpen ? (
-                      <View style={{ gap: 8 }}>
-                        <Text style={{ color: V.mute, fontSize: 12.5, fontWeight: '600' }}>{t('Send a destination to the car')}</Text>
-                        <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
-                          <TextInput value={dest} onChangeText={setDest} placeholder={t('Address')} placeholderTextColor={V.faint} accessibilityLabel={t('Address')}
-                            style={{ flex: 1, minHeight: 48, borderRadius: 14, paddingHorizontal: 14, backgroundColor: V.surf2, color: V.ink, fontSize: 15, borderWidth: 1, borderColor: V.line }} />
-                          <Btn text={t('Send')} icon="send" onPress={goDest} />
-                        </View>
-                        {places.length ? (
-                          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-                            {places.slice(0, 8).map((pl) => (
-                              <Pressable key={pl.id} onPress={() => setAsk({ act: 'destination', lat: pl.lat, lng: pl.lng, label: pl.name })} accessibilityRole="button"
-                                style={{ paddingVertical: 8, paddingHorizontal: 12, borderRadius: 99, backgroundColor: V.surf2, borderWidth: 1, borderColor: V.line }}>
-                                <Text style={{ color: V.ink, fontSize: 13, fontWeight: '600' }}>{pl.name}</Text>
-                              </Pressable>
-                            ))}
-                          </View>
-                        ) : null}
-                      </View>
-                    ) : null}
                     {can('schedule') ? (
                       <View style={{ gap: 8 }}>
                         <Text style={{ color: V.mute, fontSize: 12.5, fontWeight: '600' }}>{st.sched ? t('Charging schedule: {s}', { s: st.sched }) : t('Charging schedule')}</Text>
