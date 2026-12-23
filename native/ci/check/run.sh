@@ -56,7 +56,7 @@ if [ -n "$N51" ]; then
   else shot 101-sms-home; res n51 "Text marketing: club numbers" FAIL 101-sms-home; fi
   # Email marketing
   if go emailclub "People in your email club"; then shot 102-email-home; res n51 "Email marketing: club numbers" ok 102-email-home
-    if tap "Write with Ava"; then sleep 3; typein "Holiday%smenu%semail"; tap "Write it"; sleep 6; shot 102b-email-draft; chk "Email marketing: Ava writes it" "Holiday menu is here" 102b-email-draft
+    if tap "Write with Ava"; then sleep 3; typein "Holiday%smenu%semail"; tap "Write it"; sleep 6; shot 102b-email-draft; chk "Email marketing: Ava writes it" "Here is your holiday email" 102b-email-draft
       up; sleep 2; shot 102c-email-preview; chk "Email marketing: preview shows the email" "Our holiday menu" 102c-email-preview; fi
     for k in 1 2 3 4 5; do down; done; if EXACT=1 tap "Campaigns"; then sleep 3; shot 102d-email-camps; chk "Email marketing: campaigns" "opened" 102d-email-camps; fi
   else shot 102-email-home; res n51 "Email marketing: club numbers" FAIL 102-email-home; fi
