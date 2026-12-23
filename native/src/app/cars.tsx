@@ -2,7 +2,7 @@
 // "OnStar & connected cars" the car controls from oenod.com (lock, unlock, charging). Commands need the
 // owner or an admin, always ask "Are you sure?" first, and a pending command is checked again until the car answers.
 import React, { useEffect, useRef, useState } from 'react';
-import { Linking, Platform, Pressable, Switch, Text, TextInput, View } from 'react-native';
+import { Alert, Linking, Platform, Pressable, Switch, Text, TextInput, View } from 'react-native';
 import { BASE, get, post, put } from '../lib/api';
 import { openTool } from './web';
 import { useLoad } from '../lib/useLoad';
@@ -161,10 +161,18 @@ function CarSheet({ dev, now, onClose }: { dev: Dev | null; now: number; onClose
     ...k('port_open', t('Open port'), 'port_open'), ...k('port_close', t('Close port'), 'port_close')];
   const gm = !!v?.maker && ['CHEVROLET', 'GMC', 'CADILLAC', 'BUICK'].includes(v.maker.make);
   const makerKeys: Key[] = v?.car && v.maker ? ([['start', t('Start'), true], ['stop', t('Stop engine')], ['horn', t('Horn & alarm')], ['flash', t('Flash lights')], ['dark', t('Lights off')], ['climate', t('Climate')],
-    ...(gm && /silverado|sierra|tahoe|suburban|yukon|escalade|colorado|canyon|avalanche|hummer/i.test(dev ? title(dev) : '') ? [['trailer', t('Trailer unlock')], ['tlight', t('Trailer lights')]] : [])] as [string, string, boolean?][]).map(([ic, label, go]) => ({ k: ic, label, go, onPress: openMaker })) : [];
+    ...(gm && /silverado|sierra|tahoe|suburban|yukon|escalade|colorado|canyon|avalanche|hummer/i.test(dev ? title(dev) : '') ? [['trailer', t('Trailer unlock')], ['tlight', t('Trailer lights')]] : [])] as [string, string, boolean?][]).map(([ic, label, go]) => ({ k: ic, label, go, onPress: () => askMaker(label) })) : [];
   const tiles = carTiles(st, dev?.odometer_km ?? null, dev?.fuel_pct ?? null), rs = carScore(tiles);
   const ev = st.soc != null, fuelV = ev ? (st.soc as number) : h.fuel != null ? Math.round(h.fuel) : dev?.fuel_pct != null ? Math.round(dev.fuel_pct) : null, rng = st.range_km || h.fuel_km || null;
   const findShop = () => Linking.openURL(`https://www.google.com/maps/search/${encodeURIComponent(ev ? 'EV service near me' : 'oil change near me')}`);
+  // vgt10: explain first, leave OENOD only on "Open <app>".
+  const askMaker = (label: string) => {
+    if (!v?.maker) return;
+    const { app, brand } = v.maker;
+    Alert.alert(t('{b} is in {a}', { b: label, a: app }),
+      t('{m} only lets its own app start the car. It doesn\'t let outside apps like OENOD start, stop, honk, flash the lights or run the climate. Tap Open {a} to do it there, then come back to OENOD.', { m: brand, a: app }),
+      [{ text: t('Cancel'), style: 'cancel' }, { text: t('Open {a}', { a: app }), onPress: openMaker }]);
+  };
   const names = (ks?: Act[]) => [...new Set((ks || []).map((a) => t(NAME[a] || a)))].join(', ');
   const map = dev && dev.lat != null && dev.lng != null ? `https://www.google.com/maps/search/?api=1&query=${dev.lat},${dev.lng}` : null;
   const row = (k: string, val: string) => (

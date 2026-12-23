@@ -37,6 +37,7 @@ if [ -n "$CARS" ]; then
     if tap "Where to?"; then sleep 2; for k in 1 2; do adb shell input swipe 540 1700 540 900 400; sleep 1; done; shot 91c-where; has "Send a destination" && res cars "Where to? opens destination" ok 91c-where || res cars "Where to? opens destination" FAIL 91c-where; fi
     for k in 1 2 3; do has "OENOD CONTROLS" && break; adb shell input swipe 540 1700 540 900 400; sleep 1; done; shot 91d-buttons
     has "Horn & alarm" && res cars "Round buttons + myChevrolet keys" ok 91d-buttons || res cars "Round buttons + myChevrolet keys" FAIL 91d-buttons
+    if EXACT=1 tap "Start"; then sleep 2; shot 91e-start; has "Start is in myChevrolet" && res cars "Start explains before leaving" ok 91e-start || res cars "Start explains before leaving" FAIL 91e-start; tap "Cancel"; sleep 2; fi
     if tap "Navigate"; then sleep 3; shot 92-navigate; res cars "Navigate button" ok 92-navigate; fi
     for k in 1 2 3 4; do adb shell input swipe 540 1800 540 700 400; sleep 1; done; sleep 2; shot 93-report
     has "Car report" && res cars "Car report card" ok 93-report || res cars "Car report card" FAIL 93-report
