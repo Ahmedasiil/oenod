@@ -8,6 +8,7 @@ import { date } from '../lib/format';
 import { t } from '../lib/i18n';
 import { V } from '../ui/M6';
 import { CamView } from '../ui/CamView';
+import { WatchBar, WatchChips, useWatchNow } from '../ui/CamWatch';
 import { Btn, Card, Chips, Dot, Hero, In, Item, None, Sheet, State, Tag, ToolPage, useBusy } from '../ui/T1';
 
 type Dev = { id: number; type: string; name: string; area: string | null; status: string; last_ok_at: string | null; last_error: string | null; has_snapshot: boolean; has_live: boolean; location_id: number | null };
@@ -16,6 +17,7 @@ type Save = { id: number; camera_name: string; note: string | null; taken_at: st
 
 export default function Cameras() {
   const d = useLoad(() => get<H>('/api/cams'), [], 'k:/api/cams');
+  const w = useWatchNow();
   const s = useLoad(() => (d.data?.active && d.data.perms.saved ? get<{ saves: Save[] }>('/api/cams/saves') : Promise.resolve({ saves: [] as Save[] })), [d.data?.active]);
   const [tab, setTab] = useState<'live' | 'saved'>('live');
   const [cam, setCam] = useState<Dev | null>(null);
@@ -44,7 +46,7 @@ export default function Cameras() {
           {tab === 'live' ? (
             <Card>
               {cams.length ? cams.map((y) => <Item key={y.id} onPress={y.has_snapshot ? () => setCam(y) : undefined} left={<Dot icon="video" tone={y.status === 'ok' || y.status === 'online' ? 'good' : 'bad'} />} title={y.name}
-                sub={[y.area, y.last_error && y.status !== 'ok' ? y.last_error : null].filter(Boolean).join(' · ') || undefined} rightSub={<Tag text={y.status === 'ok' || y.status === 'online' ? t('Watch') : t('Offline')} tone={y.status === 'ok' || y.status === 'online' ? 'info' : 'bad'} />} />)
+                sub={[y.area, y.last_error && y.status !== 'ok' ? y.last_error : null].filter(Boolean).join(' · ') || undefined} rightSub={<View style={{ alignItems: 'flex-end', gap: 6 }}><Tag text={y.status === 'ok' || y.status === 'online' ? t('Watch') : t('Offline')} tone={y.status === 'ok' || y.status === 'online' ? 'info' : 'bad'} />{w ? <WatchChips c={w.d.cams[String(y.id)]} at={w.at} /> : null}</View>} />)
                 : <None icon="video" title={t('No cameras added yet')} sub={t('The OENOD team adds your cameras with you.')} />}
             </Card>
           ) : (
@@ -59,6 +61,7 @@ export default function Cameras() {
         {cam ? (
           <>
             <CamView key={cam.id} cam={cam} />
+            {w ? <WatchBar c={w.d.cams[String(cam.id)]} at={w.at} /> : null}
             {x?.perms.saved ? (
               <>
                 <In label={t('Note (optional)')} value={note} onChangeText={setNote} placeholder={t('e.g. Delivery dropped at back door')} />

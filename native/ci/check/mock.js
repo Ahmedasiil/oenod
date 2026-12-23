@@ -75,6 +75,7 @@ http.createServer((q, r) => {
       devices: [{ id: 1, type: 'camera', name: 'Front door', area: 'Entrance', status: 'online', last_ok_at: null, last_error: null, has_snapshot: true, has_live: true, location_id: null },
         { id: 2, type: 'camera', name: 'Kitchen', area: 'Back', status: 'online', last_ok_at: null, last_error: null, has_snapshot: true, has_live: false, location_id: null }] });
     if (u === '/api/cams/saves') return j({ saves: [] });
+    if (u === '/api/cams/watch/now') return j({ on: true, cams: { '1': { watching: true, picked: true, checked_s: 12, people: 3, counter: { staff: 1, waiting: 2, phone: 1, idle: 0 }, quality: 'good' }, '2': { watching: false, picked: false, checked_s: null, people: null, counter: null, quality: null } }, note: '' });
     if (/^\/api\/cams\/devices\/\d+\/live$/.test(u)) return j({ src: 'cams/hls/1/missing', audio: false, masks: [] });
     if (/^\/api\/cams\/devices\/\d+\/snapshot$/.test(u)) {
       const zlib = require('zlib'); const W = 160, H = 90; const raw = Buffer.alloc((W * 3 + 1) * H); const k = Math.floor(Date.now() / 1000) % 2;
