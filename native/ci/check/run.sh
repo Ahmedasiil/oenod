@@ -24,6 +24,25 @@ echo -e "where\tbutton\tresult\tshot" > $OUT/results.tsv
 res(){ echo -e "$1\t$2\t$3\t$4" >> $OUT/results.tsv; }
 
 # 5.0 OENOD Sales: a sales rep signs in and lands on the sales section (phone, then tablet size).
+# 5.1 slow server (SLOW=1): the server hangs; screens must stop waiting, say so clearly, not repeat calls, and recover.
+if [ -n "$SLOW" ]; then
+  adb logcat -c
+  launch; sleep 8; clear_noise; shot 80-home-before
+  touch /tmp/oenod-stall; S0=$(date +%s)
+  for k in 1 2 3; do adb shell am start -W -a android.intent.action.VIEW -d "oenod://reports" $PKG >/dev/null 2>&1; sleep 4; clear_noise; has "Home" || break; done
+  sleep 28; shot 81-stalled
+  has "taking too long" && res slow "Clear message when the server hangs" ok 81-stalled || res slow "Clear message when the server hangs" FAIL 81-stalled
+  MAXREP=$(grep "^STALL" $OUT/mock.log | sort | uniq -c | sort -rn | head -1 | awk '{print $1}'); grep "^STALL" $OUT/mock.log | sort | uniq -c | sort -rn | head -12 > $OUT/stall-counts.txt
+  [ "${MAXREP:-0}" -le 3 ] && res slow "No pile-up of repeated calls (max ${MAXREP:-0} of one call)" ok - || res slow "No pile-up of repeated calls (max $MAXREP of one call)" FAIL -
+  rm -f /tmp/oenod-stall; sleep 2
+  tap "Try again" || { adb shell input swipe 540 700 540 1600 400; }; sleep 10; shot 82-recovered
+  has "taking too long" && res slow "Recovers when the server is back" FAIL 82-recovered || res slow "Recovers when the server is back" ok 82-recovered
+  adb shell input keyevent BACK; sleep 4; shot 83-home-after
+  [ "$(adb logcat -d | grep -cE "FATAL EXCEPTION|ReactNativeJS.*(TypeError|ReferenceError|Invariant)")" = "0" ] && alive && res slow "No crash or freeze" ok - || res slow "No crash or freeze" CRASH -
+  adb logcat -d | grep -E "FATAL EXCEPTION|ReactNativeJS" | tail -200 > $OUT/logcat-slow.txt
+  exit 0
+fi
+
 if [ -n "$CAMS" ]; then
   adb logcat -c
   launch; sleep 6

@@ -88,6 +88,8 @@ http.createServer((q, r) => {
     }
     if (u.startsWith('/api/cams/hls/')) { r.writeHead(404); return r.end(); }
   }
+  // SLOW=1: while /tmp/oenod-stall exists the server hangs 60 s on every API call (like the 12-23 04:08Z stall).
+  const stall = require('fs').existsSync('/tmp/oenod-stall'); if (stall) console.log('STALL', q.method, u);
   let b = []; q.on('data', (c) => b.push(c)); q.on('end', () => setTimeout(() => {
     console.log('API', q.method, q.url);
     const OUT = process.env.GITHUB_WORKSPACE ? process.env.GITHUB_WORKSPACE + '/out' : '.';
@@ -127,5 +129,5 @@ http.createServer((q, r) => {
     }
     if (data[u]) return j(data[u]);
     return j({ error: 'Demo data only' }, 503);
-  }, Number(process.env.DELAY || 0))); // DELAY: a phone network's wait on every API answer (speed check)
+  }, stall ? 60000 : Number(process.env.DELAY || 0))); // DELAY: a phone network's wait on every API answer (speed check)
 }).listen(8747, () => console.log('mock up'));
