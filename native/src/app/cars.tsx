@@ -9,7 +9,7 @@ import { useLoad } from '../lib/useLoad';
 import { t } from '../lib/i18n';
 import { V } from '../ui/M6';
 import { Btn, Card, Chips, Dot, Hero, Item, None, Sheet, State, Tag, ToolPage } from '../ui/T1';
-import { CarHero, CarReport, carTiles, type Key } from '../ui/CarCockpit';
+import { CarHero, CarReport, carScore, carTiles, type Key } from '../ui/CarCockpit';
 
 type Dev = { id: number; provider: string; name: string; vehicle_name: string | null; plate: string | null; lat: number | null; lng: number | null; speed_kmh: number | null;
   fix_at: string | null; odometer_km: number | null; fuel_pct: number | null; ignition: number | boolean | null; address: string | null; hidden: number | null; first_name: string | null; last_name: string | null };
@@ -95,12 +95,13 @@ function CarSheet({ dev, now, onClose }: { dev: Dev | null; now: number; onClose
   const [sStop, setSStop] = useState('06:00');
   const [ferr, setFerr] = useState('');
   const [navOpen, setNavOpen] = useState(false);
+  const [repTop, setRepTop] = useState(false);
   const [cmd, setCmd] = useState<Cmd | null>(null);
   const [sending, setSending] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const load = (id: number) => get<CarView>(`/api/vehicles/gps/device/${id}/car`).then((r) => { setV(r); setErr(null); }).catch((e) => setErr(e?.message || t('Could not load this car.')));
   useEffect(() => {
-    setV(null); setErr(null); setAsk(null); setCmd(null); setDest(''); setFerr(''); setNavOpen(false);
+    setV(null); setErr(null); setAsk(null); setCmd(null); setDest(''); setFerr(''); setNavOpen(false); setRepTop(false);
     if (dev && dev.provider === 'onstar') { load(dev.id); get<{ places: Place[] }>('/api/vehicles/gps/places').then((r) => setPlaces(r.places || [])).catch(() => setPlaces([])); }
     return () => { if (timer.current) clearTimeout(timer.current); };
   }, [dev?.id]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -160,7 +161,10 @@ function CarSheet({ dev, now, onClose }: { dev: Dev | null; now: number; onClose
     ...k('port_open', t('Open port'), 'port_open'), ...k('port_close', t('Close port'), 'port_close')];
   const gm = !!v?.maker && ['CHEVROLET', 'GMC', 'CADILLAC', 'BUICK'].includes(v.maker.make);
   const makerKeys: Key[] = v?.car && v.maker ? ([['start', t('Start'), true], ['stop', t('Stop engine')], ['horn', t('Horn & alarm')], ['flash', t('Flash lights')], ['dark', t('Lights off')], ['climate', t('Climate')],
-    ...(gm ? [['trailer', t('Trailer unlock')], ['tlight', t('Trailer lights')]] : [])] as [string, string, boolean?][]).map(([ic, label, go]) => ({ k: ic, label, go, onPress: openMaker })) : [];
+    ...(gm && /silverado|sierra|tahoe|suburban|yukon|escalade|colorado|canyon|avalanche|hummer/i.test(dev ? title(dev) : '') ? [['trailer', t('Trailer unlock')], ['tlight', t('Trailer lights')]] : [])] as [string, string, boolean?][]).map(([ic, label, go]) => ({ k: ic, label, go, onPress: openMaker })) : [];
+  const tiles = carTiles(st, dev?.odometer_km ?? null, dev?.fuel_pct ?? null), rs = carScore(tiles);
+  const ev = st.soc != null, fuelV = ev ? (st.soc as number) : h.fuel != null ? Math.round(h.fuel) : dev?.fuel_pct != null ? Math.round(dev.fuel_pct) : null, rng = st.range_km || h.fuel_km || null;
+  const findShop = () => Linking.openURL(`https://www.google.com/maps/search/${encodeURIComponent(ev ? 'EV service near me' : 'oil change near me')}`);
   const names = (ks?: Act[]) => [...new Set((ks || []).map((a) => t(NAME[a] || a)))].join(', ');
   const map = dev && dev.lat != null && dev.lng != null ? `https://www.google.com/maps/search/?api=1&query=${dev.lat},${dev.lng}` : null;
   const row = (k: string, val: string) => (
@@ -182,19 +186,31 @@ function CarSheet({ dev, now, onClose }: { dev: Dev | null; now: number; onClose
               {dev.fuel_pct != null ? row(t('Fuel'), `${Math.round(dev.fuel_pct)}%`) : null}
             </View>
           ) : null}
-          {map ? <Btn text={t('Open in Maps')} icon="pin" onPress={() => Linking.openURL(map)} /> : null}
+          {map && !(dev.provider === 'onstar' && v?.car) ? <Btn text={t('Open in Maps')} icon="pin" onPress={() => Linking.openURL(map)} /> : null}
 
           {dev.provider === 'onstar' ? (
             <>
               {err ? <Text style={{ color: V.mute, fontSize: 13 }}>{err}</Text> : null}
               {v?.car ? (
-                <CarHero name={title(dev)} where={[dev.address, dev.odometer_km && dev.odometer_km > 0 ? `${Math.round(dev.odometer_km).toLocaleString()} km` : ''].filter(Boolean).join(' · ')}
+                <CarHero name={title(dev)}
                   badges={[st.locked === true ? { text: t('Locked') } : st.locked === false ? { text: t('Unlocked'), tone: 'warn' as const } : { text: t('Connected') },
                     ...(st.charging ? [{ text: t('Charging') }] : st.plugged ? [{ text: t('Plugged in'), tone: 'off' as const }] : []),
                     ...(v.car.mode === 'simulated' ? [{ text: t('Practice car'), tone: 'off' as const }] : [])]}
                   checked={v.car.updated_at ? t('Checked {a}', { a: ago(v.car.updated_at, now) }) : undefined}
-                  keys={keys} makerKeys={makerKeys} makerLabel={v.maker ? t('In the {a} app', { a: v.maker.app }) : t('In your car maker\'s app')} />
+                  chip={st.h ? { text: rs.verdict, warn: rs.bad > 0 } : { text: t('Connected') }}
+                  km={dev.odometer_km && dev.odometer_km > 0 ? `${Math.round(dev.odometer_km).toLocaleString()} km` : ''} address={dev.address}
+                  quick={[{ k: 'pulse', label: t('Health check'), value: st.h ? rs.verdict : t('Not shared'), warn: rs.bad > 0, onPress: () => setRepTop((x) => !x) },
+                    { k: 'fuel', label: ev ? t('Battery') : t('Fuel'), value: fuelV != null ? `${fuelV}%` : t('Not shared'), warn: fuelV != null && fuelV < 15, onPress: () => setRepTop((x) => !x) },
+                    { k: 'wrench', label: t('Service'), value: h.oil != null ? t('Oil {n}%', { n: h.oil }) : t('Reminders'), warn: h.oil != null && h.oil <= 30, onPress: findShop },
+                    { k: 'pin', label: t('Find car'), value: dev.address ? t('On the map') : t('Last spot'), onPress: () => { if (map) Linking.openURL(map); } }]}
+                  oil={h.oil ?? null} ev={ev} onShop={findShop}
+                  stats={[rng ? { value: Number(rng).toLocaleString(), label: t('km range') } : fuelV != null ? { value: `${fuelV}%`, label: ev ? t('battery') : t('fuel') } : { value: '—', label: t('range not shared') },
+                    dev.odometer_km && dev.odometer_km > 0 ? { value: Math.round(dev.odometer_km).toLocaleString(), label: t('km driven') } : { value: '—', label: t('odometer') },
+                    st.h ? { value: String(rs.score), label: t('health score'), tag: { text: rs.bad ? t('Check') : t('Good'), warn: rs.bad > 0 } } : { value: '—', label: t('health score') }]}
+                  map={map ? { address: dev.address || t('Last known spot'), updated: t('Updated {a}', { a: ago(dev.fix_at, now) }), onOpen: () => Linking.openURL(map), onWhere: can('destination') ? () => setNavOpen(true) : undefined } : null}
+                  keys={keys} makerKeys={makerKeys} makerLabel={v.maker ? t('Opens {a}', { a: v.maker.app }) : t('In your car maker\'s app')} />
               ) : null}
+              {v?.car && st.h && repTop ? <CarReport name={title(dev)} tiles={tiles} /> : null}
               {can('destination') && navOpen && !ask ? (
                 <View style={{ gap: 8 }}>
                   <Text style={{ color: V.mute, fontSize: 12.5, fontWeight: '600' }}>{t('Send a destination to the car')}</Text>
@@ -221,7 +237,7 @@ function CarSheet({ dev, now, onClose }: { dev: Dev | null; now: number; onClose
                     : t('Start, horn, lights and climate run in your car maker\'s own app. Car makers don\'t let outside apps like OENOD send them.')}</Text>
                 </View>
               ) : null}
-              {v?.car && st.h ? <CarReport name={title(dev)} tiles={carTiles(st, dev.odometer_km, dev.fuel_pct)} /> : null}
+              {v?.car && st.h && !repTop ? <CarReport name={title(dev)} tiles={tiles} /> : null}
               {cmd ? <Tag text={cmd.message} tone={cmd.status === 'done' ? 'good' : cmd.status === 'failed' ? 'bad' : 'info'} /> : null}
 
               {ask ? (
