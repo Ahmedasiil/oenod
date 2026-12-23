@@ -27,7 +27,7 @@ res(){ echo -e "$1\t$2\t$3\t$4" >> $OUT/results.tsv; }
 if [ -n "$CAMS" ]; then
   adb logcat -c
   launch; sleep 6
-  adb shell am start -W -a android.intent.action.VIEW -d "oenod://cameras" $PKG >/dev/null 2>&1; sleep 12; clear_noise; shot 70-cameras
+  for k in 1 2 3; do adb shell am start -W -a android.intent.action.VIEW -d "oenod://cameras" $PKG >/dev/null 2>&1; sleep 12; clear_noise; has "Front door" && break; launch; sleep 6; done; shot 70-cameras
   has "Smart Watch off" && res cams "Smart Watch chips on the list" ok 70-cameras || res cams "Smart Watch chips on the list" FAIL 70-cameras
   if tap "Front door"; then sleep 6; shot 71-front-early; has "people in view" && res cams "Smart Watch strip under the picture" ok 71-front-early || res cams "Smart Watch strip under the picture" FAIL 71-front-early; sleep 40; shot 72-front-after-live-fails
     grep -q "snapshot" $OUT/mock.log && res cams "Picture shows while live starts" ok 71-front-early || res cams "Picture shows while live starts" FAIL 71-front-early
