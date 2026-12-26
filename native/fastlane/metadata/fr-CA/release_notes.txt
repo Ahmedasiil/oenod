@@ -1,4 +1,4 @@
-OENOD 5.1
-- Nouveaux écrans intégrés pour le marketing par texto, le marketing par courriel, Profit Pulse, le briefing du matin, les listes de vérification, la carte en direct et Cold watch.
-- Pointage à l'arrivée : si votre entreprise l'active, présentez-vous devant la caméra du commerce pour pointer, avec Annuler pendant 10 minutes.
+OENOD 5.2
+- OENOD Scan : un nouvel éditeur s'ouvre juste après chaque numérisation pour pivoter, reprendre, réorganiser, retirer ou ajouter des pages.
+- Les PDF numérisés sont maintenant enregistrés en 4K pour des documents et reçus plus nets.
 - Plus rapide et plus fluide partout.

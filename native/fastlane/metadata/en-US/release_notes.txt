@@ -1,4 +1,4 @@
-OENOD 5.1
-- New built-in screens for Text marketing, Email marketing, Profit Pulse, Morning briefing, Checklists, Live map and Cold watch.
-- Walk-in clock-in: if your company turns it on, walk up to the shop camera to clock in, with Undo for 10 minutes.
+OENOD 5.2
+- OENOD Scan: a new editor opens right after each scan, so you can rotate, retake, reorder, remove or add pages.
+- Scanned PDFs are now saved in 4K for sharper documents and receipts.
 - Faster and smoother everywhere.
