@@ -308,7 +308,12 @@ if [ -n "$SCAN" ]; then
   c0=$(crashes); if tap "Scan a receipt"; then sleep 12; shot 22-scanner; dump; cp u.xml $OUT/shots/22-scanner.xml
     EXACT=1 has "OK" && { EXACT=1 tap "OK"; sleep 2; }
     for i in 1 2; do tap "Take picture" && sleep 4; done; shot 23-camera
-    EXACT=1 tap "Done (2)" || tap "Done"; sleep 5; shot 24-save-step; dump; cp u.xml $OUT/shots/24-save-step.xml
+    EXACT=1 tap "Done (2)" || tap "Done"; sleep 5; shot 23b-edit; dump; cp u.xml $OUT/shots/23b-edit.xml
+    has "Your scan" && res scan "Editor opens after scan" ok 23b-edit || res scan "Editor opens after scan" FAIL 23b-edit
+    c0=$(crashes); tap "Rotate"; sleep 4; shot 23c-rotated; alive && [ "$(crashes)" = "$c0" ] && res scan "Rotate page" ok 23c-rotated || res scan "Rotate page" CRASH 23c-rotated
+    tap "Move right"; sleep 2; dump; has "Page 2 / 2" && res scan "Move page right" ok 23d-moved || res scan "Move page right" FAIL 23d-moved; shot 23d-moved
+    tap "Remove"; sleep 2; dump; has "Check it, then tap Next" && res scan "Remove page" ok 23e-removed || res scan "Remove page" FAIL 23e-removed; shot 23e-removed
+    EXACT=1 tap "Next"; sleep 4; shot 24-save-step; dump; cp u.xml $OUT/shots/24-save-step.xml
     has "How do you want to save it?" && res scan "Fallback camera -> save step" ok 24-save-step || res scan "Fallback camera -> save step" FAIL 24-save-step
     for k in 1 2 3 4; do up; done; shot 25-save-bottom
     P=$(EXACT=1 YMIN=1500 python3 ui.py u.xml x 2>/dev/null); dump; P=$(EXACT=1 YMIN=1400 python3 ui.py u.xml "Save + add expense") && adb shell input tap $P; sleep 25; shot 26-saved; dump; cp u.xml $OUT/shots/26-saved.xml

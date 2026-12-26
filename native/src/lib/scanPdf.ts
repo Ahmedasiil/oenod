@@ -53,7 +53,7 @@ export function makePdf(pages: { w: number; h: number; bytes: Uint8Array }[], ti
 
 /** Builds everything the server wants. Shrinks the pages until the PDF fits, like the web scanner. */
 export async function buildScan(uris: string[], title: string, onStep?: (s: string) => void) {
-  let side = 3400, q = 0.9, pdf: Uint8Array | null = null;
+  let side = 3840, q = 0.92 /* 5.2: 4K pages */, pdf: Uint8Array | null = null;
   for (let tries = 0; tries < 5; tries++) {
     const pages = [];
     for (const u of uris) { const j = await jpeg(u, side, q); pages.push({ w: j.w, h: j.h, bytes: b64ToBytes(j.b64) }); }
