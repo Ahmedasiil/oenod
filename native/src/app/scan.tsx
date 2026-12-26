@@ -3,7 +3,8 @@
 // it?" step as oenod.com/#/scan: save in OENOD (Ava reads it), save + add expense, or send the PDF. Files go to
 // POST /api/scn1/scans exactly like the web scanner, so every scan shows up on the website too.
 import React, { useRef, useState } from 'react';
-import { ActivityIndicator, Image, Modal, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Image, Modal, Platform, Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
+import { manipulateAsync, SaveFormat } from 'expo-image-manipulator';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
@@ -38,7 +39,10 @@ export default function ScanScreen() {
   const home = useLoad(() => get<Home>('/api/scn1'));
   const [mode, setMode] = useState('Document');
   const [pages, setPages] = useState<string[]>([]);
-  const [step, setStep] = useState<'home' | 'save' | 'done'>('home');
+  const [step, setStep] = useState<'home' | 'edit' | 'save' | 'done'>('home'); // 5.2: edit right after the scan
+  const [cur, setCur] = useState(0);
+  const [turning, setTurning] = useState(false);
+  const win = useWindowDimensions();
   const [out, setOut] = useState<Out>('oenod');
   const [title, setTitle] = useState('');
   const [kind, setKind] = useState('Document');
@@ -53,12 +57,12 @@ export default function ScanScreen() {
 
   const gotPages = (got: string[], more: boolean) => {
     if (!got.length) return;
-    setPages((p) => (more ? [...p, ...got] : got));
+    setPages((p) => { const n = more ? [...p, ...got] : got; setCur(more ? p.length : 0); return n; });
     if (!more) {
       const k = mode; setKind(k); setDest(destFor(k)); setOut(isBill(k) ? 'exp' : 'oenod');
       setTitle(`${t(k)} – ${new Date().toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}`);
     }
-    setStep('save');
+    setStep('edit');
   };
   const plainCamera = async (more: boolean) => {
     if (!perm?.granted) { const p = await askPerm(); if (!p.granted) { oops(t('Camera is off for OENOD. Turn it on in your phone Settings to scan.')); return; } }
@@ -134,6 +138,65 @@ export default function ScanScreen() {
 
   if (cam) return <CamShot onCancel={() => setCam(null)} onDone={(u) => { const more = cam.more; setCam(null); gotPages(u, more); }} />;
 
+  const rotate = async () => {
+    const u = pages[cur]; if (!u || turning) return;
+    setTurning(true);
+    try { const r = await manipulateAsync(u, [{ rotate: 90 }], { compress: 1, format: SaveFormat.JPEG }); setPages((p) => p.map((x, i) => (i === cur ? r.uri : x))); } catch (e) { oops(e); } finally { setTurning(false); }
+  };
+  const move = (d: number) => { const j = cur + d; if (j < 0 || j >= pages.length) return; setPages((p) => { const n = [...p]; [n[cur], n[j]] = [n[j], n[cur]]; return n; }); setCur(j); };
+  const drop = () => { const n = pages.filter((_, i) => i !== cur); if (!n.length) { again(); return; } setPages(n); setCur(Math.min(cur, n.length - 1)); };
+  const retake = async () => {
+    if (Platform.OS === 'web') return;
+    try {
+      const r = await DocumentScanner.scanDocument({ croppedImageQuality: 100, maxNumDocuments: 1 } as any);
+      const u = (r?.scannedImages || [])[0]; if (!u) return;
+      const uri = u.startsWith('file:') || u.startsWith('content:') ? u : 'file://' + u;
+      setPages((p) => p.map((x, i) => (i === cur ? uri : x)));
+    } catch (e) { oops(e); }
+  };
+
+  if (step === 'edit' && pages.length) {
+    const u = pages[Math.min(cur, pages.length - 1)];
+    const tools: [IconName, string, () => void, boolean?][] = [
+      ['arrow', t('Rotate'), rotate], ['scan', t('Retake'), retake], ['back', t('Move left'), () => move(-1), cur === 0], ['chevron', t('Move right'), () => move(1), cur >= pages.length - 1],
+      ['x', t('Remove'), drop], ['plus', t('Add pages'), () => scan(true)],
+    ];
+    return (
+      <ToolPage title={t('Your scan')} sub={pages.length > 1 ? `${t('Page')} ${cur + 1} / ${pages.length}` : t('Check it, then tap Next')}>
+        <View style={{ height: Math.round(win.height * 0.56), borderRadius: 20, overflow: 'hidden', backgroundColor: '#0A0B10', alignItems: 'center', justifyContent: 'center' }}>
+          <Image key={u} source={{ uri: u }} style={{ width: '100%', height: '100%' }} resizeMode="contain" accessibilityLabel={`${t('Page')} ${cur + 1}`} />
+          {turning ? <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0,0,0,0.35)' }}><ActivityIndicator color="#FFFFFF" /></View> : null}
+          <View style={{ position: 'absolute', top: 10, left: 10, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 99, backgroundColor: 'rgba(0,0,0,0.55)' }}>
+            <Text style={{ color: '#FFFFFF', fontSize: 12, fontWeight: '700' }}>{t('Full quality')}</Text>
+          </View>
+        </View>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingVertical: 2 }}>
+          {tools.map(([ic, l, fn, off]) => (
+            <Pressable key={l} onPress={fn} disabled={!!off || turning} accessibilityRole="button" accessibilityLabel={l}
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 7, paddingVertical: 10, paddingHorizontal: 14, borderRadius: 99, backgroundColor: V.surf2, borderWidth: 1, borderColor: V.line, opacity: off ? 0.4 : 1 }}>
+              <Icon name={ic} size={16} color={V.ink} duo={false} />
+              <Text style={{ color: V.ink, fontSize: 13.5, fontWeight: '700' }}>{l}</Text>
+            </Pressable>
+          ))}
+        </ScrollView>
+        {pages.length > 1 ? (
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingVertical: 2 }}>
+            {pages.map((x, i) => (
+              <Pressable key={x + i} onPress={() => setCur(i)} accessibilityRole="button" accessibilityLabel={`${t('Page')} ${i + 1}`}
+                style={{ width: 58, height: 78, borderRadius: 10, overflow: 'hidden', borderWidth: 2, borderColor: i === cur ? V.blue : V.line, backgroundColor: V.surf2 }}>
+                <Image source={{ uri: x }} style={{ width: '100%', height: '100%' }} resizeMode="cover" />
+              </Pressable>
+            ))}
+          </ScrollView>
+        ) : null}
+        <View style={{ flexDirection: 'row', gap: 10 }}>
+          <Btn text={t('Back')} kind="dark" icon="back" onPress={again} style={{ flex: 1 }} />
+          <Btn text={t('Next')} icon="check" onPress={() => setStep('save')} style={{ flex: 2 }} />
+        </View>
+      </ToolPage>
+    );
+  }
+
   if (step === 'save') {
     const opts: [Out, IconName, string, string][] = [
       ['oenod', 'doc', t('Save in OENOD'), t('PDF in your folder. Ava reads it.')],
@@ -202,7 +265,7 @@ export default function ScanScreen() {
         </Card>
 
         <View style={{ flexDirection: 'row', gap: 10 }}>
-          <Btn text={t('Back')} kind="dark" icon="back" onPress={again} style={{ flex: 1 }} disabled={!!busy} />
+          <Btn text={t('Back')} kind="dark" icon="back" onPress={() => setStep('edit')} style={{ flex: 1 }} disabled={!!busy} />
           <Btn text={busy || (out === 'send' ? t('Send') : out === 'exp' ? t('Save + add expense') : t('Save'))} icon={out === 'send' ? 'send' : 'check'} busy={!!busy} onPress={save} style={{ flex: 2 }} />
         </View>
       </ToolPage>
@@ -302,7 +365,7 @@ function CamShot({ onCancel, onDone }: { onCancel: () => void; onDone: (uris: st
   const snap = async () => {
     if (!ref.current || snapping) return;
     setSnapping(true);
-    try { const p = await ref.current.takePictureAsync({ quality: 0.92 }); if (p?.uri) setShots((s) => [...s, p.uri]); } catch (e) { oops(e); } finally { setSnapping(false); }
+    try { const p = await ref.current.takePictureAsync({ quality: 1 }); if (p?.uri) setShots((s) => [...s, p.uri]); } catch (e) { oops(e); } finally { setSnapping(false); }
   };
   return (
     <Modal visible animationType="slide" onRequestClose={onCancel}>
