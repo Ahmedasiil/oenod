@@ -24,6 +24,36 @@ echo -e "where\tbutton\tresult\tshot" > $OUT/results.tsv
 res(){ echo -e "$1\t$2\t$3\t$4" >> $OUT/results.tsv; }
 
 # 5.1 native screens (N51=1): open each by link, check the main parts, tap the main buttons.
+if [ -n "$SCAN" ]; then
+  launch; for k in 1 2 3; do has "All tools" && break; up; done; tap "All tools"; sleep 4
+  for k in $(seq 1 16); do EXACT=1 YMIN=520 YMAX=1880 has "OENOD Scan" && break; adb shell input swipe 540 1700 540 1150 400; sleep 1; done
+  c0=$(crashes); EXACT=1 YMIN=520 YMAX=1880 tap "OENOD Scan"; sleep 6; shot 20-scan-home; dump; cp u.xml $OUT/shots/20-scan-home.xml
+  alive && [ "$(crashes)" = "$c0" ] && res scan "Open OENOD Scan" ok 20-scan-home || res scan "Open OENOD Scan" CRASH 20-scan-home
+  for m in "Receipt" "Document"; do EXACT=1 tap "$m" && sleep 1; done; shot 21-scan-modes
+  EXACT=1 tap "Receipt"; sleep 1; shot 21-scan-modes
+  c0=$(crashes); if tap "Scan a receipt"; then sleep 12; shot 22-scanner; dump; cp u.xml $OUT/shots/22-scanner.xml
+    EXACT=1 has "OK" && { EXACT=1 tap "OK"; sleep 2; }
+    for i in 1 2; do tap "Take picture" && sleep 4; done; shot 23-camera
+    EXACT=1 tap "Done (2)" || tap "Done"; sleep 5; shot 23b-edit; dump; cp u.xml $OUT/shots/23b-edit.xml
+    has "Your scan" && res scan "Editor opens after scan" ok 23b-edit || res scan "Editor opens after scan" FAIL 23b-edit
+    c0=$(crashes); tap "Rotate"; sleep 4; shot 23c-rotated; alive && [ "$(crashes)" = "$c0" ] && res scan "Rotate page" ok 23c-rotated || res scan "Rotate page" CRASH 23c-rotated
+    tap "Move right"; sleep 2; dump; has "Page 2 / 2" && res scan "Move page right" ok 23d-moved || res scan "Move page right" FAIL 23d-moved; shot 23d-moved
+    tap "Remove"; sleep 2; dump; has "Check it, then tap Next" && res scan "Remove page" ok 23e-removed || res scan "Remove page" FAIL 23e-removed; shot 23e-removed
+    EXACT=1 tap "Next"; sleep 4; shot 24-save-step; dump; cp u.xml $OUT/shots/24-save-step.xml
+    has "How do you want to save it?" && res scan "Fallback camera -> save step" ok 24-save-step || res scan "Fallback camera -> save step" FAIL 24-save-step
+    for k in 1 2 3 4; do up; done; shot 25-save-bottom
+    P=$(EXACT=1 YMIN=1500 python3 ui.py u.xml x 2>/dev/null); dump; P=$(EXACT=1 YMIN=1400 python3 ui.py u.xml "Save + add expense") && adb shell input tap $P; sleep 25; shot 26-saved; dump; cp u.xml $OUT/shots/26-saved.xml
+    grep -q "SCAN UPLOAD.*\"ok\":true" $OUT/mock.log && res scan "Upload PDF+thumb+page1" ok 26-saved || res scan "Upload" FAIL 26-saved
+    has "Check the expense" && res scan "Ava fills the expense" ok 26-saved || res scan "Ava fills the expense" FAIL 26-saved
+    for k in 1 2 3 4 5; do up; done; shot 27-expense
+    tap "Add expense"; sleep 6; shot 28-expense-added
+    grep -q "^EXPENSE" $OUT/mock.log && res scan "Add expense" ok 28-expense-added || res scan "Add expense" FAIL 28-expense-added
+    [ "$(crashes)" = "$c0" ] && alive && res scan "No crash in the whole flow" ok - || res scan "No crash" CRASH -
+  else res scan "Scan a receipt" "NOT FOUND" -; fi
+  adb logcat -d | grep -E "FATAL EXCEPTION|ReactNativeJS|DocumentScanner|mlkit" | tail -200 > $OUT/logcat-scan.txt
+  exit 0
+fi
+
 if [ -n "$N51" ]; then
   adb logcat -c
   launch; sleep 6
@@ -298,35 +328,6 @@ if [ -n "$SAFETY" ]; then
 fi
 
 # 4.8: OENOD Scan opens the phone's document scanner
-if [ -n "$SCAN" ]; then
-  launch; for k in 1 2 3; do has "All tools" && break; up; done; tap "All tools"; sleep 4
-  for k in $(seq 1 16); do EXACT=1 YMIN=520 YMAX=1880 has "OENOD Scan" && break; adb shell input swipe 540 1700 540 1150 400; sleep 1; done
-  c0=$(crashes); EXACT=1 YMIN=520 YMAX=1880 tap "OENOD Scan"; sleep 6; shot 20-scan-home; dump; cp u.xml $OUT/shots/20-scan-home.xml
-  alive && [ "$(crashes)" = "$c0" ] && res scan "Open OENOD Scan" ok 20-scan-home || res scan "Open OENOD Scan" CRASH 20-scan-home
-  for m in "Receipt" "Document"; do EXACT=1 tap "$m" && sleep 1; done; shot 21-scan-modes
-  EXACT=1 tap "Receipt"; sleep 1; shot 21-scan-modes
-  c0=$(crashes); if tap "Scan a receipt"; then sleep 12; shot 22-scanner; dump; cp u.xml $OUT/shots/22-scanner.xml
-    EXACT=1 has "OK" && { EXACT=1 tap "OK"; sleep 2; }
-    for i in 1 2; do tap "Take picture" && sleep 4; done; shot 23-camera
-    EXACT=1 tap "Done (2)" || tap "Done"; sleep 5; shot 23b-edit; dump; cp u.xml $OUT/shots/23b-edit.xml
-    has "Your scan" && res scan "Editor opens after scan" ok 23b-edit || res scan "Editor opens after scan" FAIL 23b-edit
-    c0=$(crashes); tap "Rotate"; sleep 4; shot 23c-rotated; alive && [ "$(crashes)" = "$c0" ] && res scan "Rotate page" ok 23c-rotated || res scan "Rotate page" CRASH 23c-rotated
-    tap "Move right"; sleep 2; dump; has "Page 2 / 2" && res scan "Move page right" ok 23d-moved || res scan "Move page right" FAIL 23d-moved; shot 23d-moved
-    tap "Remove"; sleep 2; dump; has "Check it, then tap Next" && res scan "Remove page" ok 23e-removed || res scan "Remove page" FAIL 23e-removed; shot 23e-removed
-    EXACT=1 tap "Next"; sleep 4; shot 24-save-step; dump; cp u.xml $OUT/shots/24-save-step.xml
-    has "How do you want to save it?" && res scan "Fallback camera -> save step" ok 24-save-step || res scan "Fallback camera -> save step" FAIL 24-save-step
-    for k in 1 2 3 4; do up; done; shot 25-save-bottom
-    P=$(EXACT=1 YMIN=1500 python3 ui.py u.xml x 2>/dev/null); dump; P=$(EXACT=1 YMIN=1400 python3 ui.py u.xml "Save + add expense") && adb shell input tap $P; sleep 25; shot 26-saved; dump; cp u.xml $OUT/shots/26-saved.xml
-    grep -q "SCAN UPLOAD.*\"ok\":true" $OUT/mock.log && res scan "Upload PDF+thumb+page1" ok 26-saved || res scan "Upload" FAIL 26-saved
-    has "Check the expense" && res scan "Ava fills the expense" ok 26-saved || res scan "Ava fills the expense" FAIL 26-saved
-    for k in 1 2 3 4 5; do up; done; shot 27-expense
-    tap "Add expense"; sleep 6; shot 28-expense-added
-    grep -q "^EXPENSE" $OUT/mock.log && res scan "Add expense" ok 28-expense-added || res scan "Add expense" FAIL 28-expense-added
-    [ "$(crashes)" = "$c0" ] && alive && res scan "No crash in the whole flow" ok - || res scan "No crash" CRASH -
-  else res scan "Scan a receipt" "NOT FOUND" -; fi
-  adb logcat -d | grep -E "FATAL EXCEPTION|ReactNativeJS|DocumentScanner|mlkit" | tail -200 > $OUT/logcat-scan.txt
-  exit 0
-fi
 
 # Me > Stock market line switch hides the line on Home
 launch; tap "Me"; sleep 3; for k in $(seq 1 8); do has "Stock market line" && break; up; done; shot 03-me-switch
