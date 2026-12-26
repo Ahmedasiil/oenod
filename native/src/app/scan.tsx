@@ -163,22 +163,22 @@ export default function ScanScreen() {
     ];
     return (
       <ToolPage title={t('Your scan')} sub={pages.length > 1 ? `${t('Page')} ${cur + 1} / ${pages.length}` : t('Check it, then tap Next')}>
-        <View style={{ height: Math.round(win.height * 0.56), borderRadius: 20, overflow: 'hidden', backgroundColor: '#0A0B10', alignItems: 'center', justifyContent: 'center' }}>
+        <View style={{ height: Math.round(win.height * (pages.length > 1 ? 0.4 : 0.46)), borderRadius: 20, overflow: 'hidden', backgroundColor: '#0A0B10', alignItems: 'center', justifyContent: 'center' }}>
           <Image key={u} source={{ uri: u }} style={{ width: '100%', height: '100%' }} resizeMode="contain" accessibilityLabel={`${t('Page')} ${cur + 1}`} />
           {turning ? <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0,0,0,0.35)' }}><ActivityIndicator color="#FFFFFF" /></View> : null}
           <View style={{ position: 'absolute', top: 10, left: 10, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 99, backgroundColor: 'rgba(0,0,0,0.55)' }}>
             <Text style={{ color: '#FFFFFF', fontSize: 12, fontWeight: '700' }}>{t('Full quality')}</Text>
           </View>
         </View>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingVertical: 2 }}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           {tools.map(([ic, l, fn, off]) => (
             <Pressable key={l} onPress={fn} disabled={!!off || turning} accessibilityRole="button" accessibilityLabel={l}
-              style={{ flexDirection: 'row', alignItems: 'center', gap: 7, paddingVertical: 10, paddingHorizontal: 14, borderRadius: 99, backgroundColor: V.surf2, borderWidth: 1, borderColor: V.line, opacity: off ? 0.4 : 1 }}>
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 7, paddingVertical: 9, paddingHorizontal: 12, borderRadius: 99, backgroundColor: V.surf2, borderWidth: 1, borderColor: V.line, opacity: off ? 0.4 : 1 }}>
               <Icon name={ic} size={16} color={V.ink} duo={false} />
               <Text style={{ color: V.ink, fontSize: 13.5, fontWeight: '700' }}>{l}</Text>
             </Pressable>
           ))}
-        </ScrollView>
+        </View>
         {pages.length > 1 ? (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingVertical: 2 }}>
             {pages.map((x, i) => (
