@@ -3,6 +3,9 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { Image, Pressable, Text, View } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
+import { router } from 'expo-router';
+import { handBill, type Where } from '../lib/billHand';
+import { WhereGo } from '../ui/WhereGo';
 import { get, post } from '../lib/api';
 import { useLoad } from '../lib/useLoad';
 import { date, money } from '../lib/format';
@@ -34,6 +37,8 @@ export default function Expenses() {
   const camRef = useRef<any>(null);
   const [form, setForm] = useState<Draft | null>(null);
   const [aiMsg, setAiMsg] = useState('');
+  const [ask, setAsk] = useState<{ sug: Where; data: string } | null>(null); // 5.3 bpi1: where should this go?
+  const [link, setLink] = useState<number | null>(null); // the bank line this receipt was paid from
   const [err, setErr] = useState('');
   const [open, setOpen] = useState<Ex | null>(null);
   const [why, setWhy] = useState('');
@@ -59,10 +64,12 @@ export default function Expenses() {
     if (!ph?.base64) return;
     setCam(false);
     const d0 = { ...empty(mgr), photo: ph.uri as string };
-    setForm(d0); setAiMsg(t('Ava is reading your receipt…'));
+    setForm(d0); setAiMsg(t('Ava is reading your receipt…')); setAsk(null); setLink(null);
     run('scan', async () => {
       const r = await post<any>('/api/ox/receipts/scan', { name: 'receipt.jpg', data: 'data:image/jpeg;base64,' + ph.base64 });
       const x = r.draft || {};
+      const bl = r.bank_line; setLink(bl && !bl.locked && bl.id ? Number(bl.id) : null);
+      if (mgr && !r.duplicate) setAsk({ sug: r.stock_hint || r.lump ? 'both' : 'books', data: 'data:image/jpeg;base64,' + ph.base64 });
       setForm({ ...d0, merchant: x.merchant || '', amount: x.amount != null ? String(x.amount) : '', tax: x.tax != null ? String(x.tax) : '', spent_on: x.spent_on || x.date || ymd(),
         category: cats.includes(x.category) ? x.category : 'Other', method: (['personal', 'company_card', 'cash'].includes(x.method) ? x.method : d0.method) as Meth, note: x.note || '', file_id: r.file?.id || null, receipt_id: r.id || null });
       setAiMsg(r.duplicate ? t('Careful: this looks like a receipt you already sent ({m} on {d}).', { m: r.duplicate.merchant || '', d: r.duplicate.spent_on || '' }) : r.ai ? t('Ava filled this in. Check it, then send.') : (r.ai_message || t('Fill in the details below.')));
@@ -76,7 +83,7 @@ export default function Expenses() {
     if (!isYmd(form.spent_on) || form.spent_on > ymd()) return setErr(t('Use a date like {d}, not in the future.', { d: ymd() }));
     setErr('');
     run(draft ? 'draft' : 'send', async () => {
-      await post('/api/exp5/item', { kind: 'receipt', merchant: form.merchant.trim(), amount: num(form.amount), tax: num(form.tax), spent_on: form.spent_on, category: form.category, method: form.method, note: form.note.trim() || null, file_id: form.file_id, receipt_id: form.receipt_id, draft });
+      await post('/api/exp5/item', { kind: 'receipt', merchant: form.merchant.trim(), amount: num(form.amount), tax: num(form.tax), spent_on: form.spent_on, category: form.category, method: form.method, note: form.note.trim() || null, file_id: form.file_id, receipt_id: form.receipt_id, draft, ...(link && !draft ? { link_txn: link } : {}) });
       setForm(null); reload();
     });
   };
@@ -131,7 +138,7 @@ export default function Expenses() {
         </Pressable>
       </Sheet>
 
-      <Sheet open={!!form} title={t('Expense')} onClose={() => setForm(null)}>
+      <Sheet open={!!form} title={t('Expense')} onClose={() => { setForm(null); setAsk(null); }}>
         {form ? (
           <>
             {form.photo ? <Image source={{ uri: form.photo }} style={{ width: '100%', height: 160, borderRadius: 18 }} resizeMode="cover" accessibilityLabel={t('Receipt photo')} /> : null}
@@ -140,6 +147,13 @@ export default function Expenses() {
                 <Icon name="spark" size={16} color="#AFC0FF" duo={false} /><Text style={{ color: '#DCE3FF', fontSize: 13, flex: 1 }}>{aiMsg}</Text>
               </View>
             ) : null}
+            {ask ? (
+              <WhereGo suggest={ask.sug} onPick={(k) => {
+                if (k === 'books') { setAsk(null); return; }
+                handBill(ask.data, k); setAsk(null); setForm(null); router.push('/billsnap' as any);
+              }} />
+            ) : null}
+            {ask ? null : <>
             <In label={t('Store or company')} value={form.merchant} onChangeText={(v) => setForm({ ...form, merchant: v })} />
             <View style={{ flexDirection: 'row', gap: 10 }}>
               <In style={{ flex: 1.3 }} label={t('Total paid')} value={form.amount} onChangeText={(v) => setForm({ ...form, amount: v })} keyboardType="decimal-pad" placeholder="0.00" />
@@ -152,6 +166,7 @@ export default function Expenses() {
             {err ? <Text style={{ color: '#FF8A96', fontSize: 13 }}>{err}</Text> : null}
             <Btn text={t('Send for approval')} icon="send" onPress={() => send(false)} busy={busy === 'send' || busy === 'scan'} />
             <Btn text={t('Save as draft')} kind="dark" onPress={() => send(true)} busy={busy === 'draft'} disabled={busy === 'scan'} />
+            </>}
           </>
         ) : null}
       </Sheet>
