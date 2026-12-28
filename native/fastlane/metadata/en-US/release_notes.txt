@@ -1,4 +1,4 @@
-OENOD 5.2
-- OENOD Scan: a new editor opens right after each scan, so you can rotate, retake, reorder, remove or add pages.
-- Scanned PDFs are now saved in 4K for sharper documents and receipts.
+OENOD 5.3
+- Snap a supplier bill in Inventory: OENOD AI reads every line, and you choose where it goes (stock and books, books only or stock only) before anything is filed.
+- Expenses and OENOD Scan now ask the same "Where should this go?" question.
 - Faster and smoother everywhere.

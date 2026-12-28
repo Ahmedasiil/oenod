@@ -1,4 +1,4 @@
-OENOD 5.2
-- OENOD Scan : un nouvel éditeur s'ouvre juste après chaque numérisation pour pivoter, reprendre, réorganiser, retirer ou ajouter des pages.
-- Les PDF numérisés sont maintenant enregistrés en 4K pour des documents et reçus plus nets.
+OENOD 5.3
+- Photographiez une facture de fournisseur dans l'inventaire : l'IA d'OENOD lit chaque ligne, et vous choisissez où elle va (stock et livres, livres seulement ou stock seulement) avant que rien ne soit classé.
+- Les dépenses et OENOD Scan posent maintenant la même question : « Où cela doit-il aller? »
 - Plus rapide et plus fluide partout.
