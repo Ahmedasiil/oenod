@@ -44,12 +44,34 @@ if [ -n "$SCAN" ]; then
     for k in 1 2 3 4; do up; done; shot 25-save-bottom
     P=$(EXACT=1 YMIN=1500 python3 ui.py u.xml x 2>/dev/null); dump; P=$(EXACT=1 YMIN=1400 python3 ui.py u.xml "Save + add expense") && adb shell input tap $P; sleep 25; shot 26-saved; dump; cp u.xml $OUT/shots/26-saved.xml
     grep -q "SCAN UPLOAD.*\"ok\":true" $OUT/mock.log && res scan "Upload PDF+thumb+page1" ok 26-saved || res scan "Upload" FAIL 26-saved
-    has "Check the expense" && res scan "Ava fills the expense" ok 26-saved || res scan "Ava fills the expense" FAIL 26-saved
+    dump; cp u.xml $OUT/shots/26-saved.xml; has "Where should this go?" && res bill "Scan asks where it goes" ok 26-saved || res bill "Scan asks where it goes" FAIL 26-saved
+    EXACT=1 tap "Books only"; sleep 3; shot 26b-books
+    has "Check the expense" && res scan "Ava fills the expense" ok 26b-books || res scan "Ava fills the expense" FAIL 26b-books
     for k in 1 2 3 4 5; do up; done; shot 27-expense
     tap "Add expense"; sleep 6; shot 28-expense-added
     grep -q "^EXPENSE" $OUT/mock.log && res scan "Add expense" ok 28-expense-added || res scan "Add expense" FAIL 28-expense-added
     [ "$(crashes)" = "$c0" ] && alive && res scan "No crash in the whole flow" ok - || res scan "No crash" CRASH -
   else res scan "Scan a receipt" "NOT FOUND" -; fi
+  # 5.3 bpi1: Inventory > Snap a bill -> where -> lines -> Approve all -> done; then the same bill again -> 409 -> Stock only
+  c0=$(crashes)
+  for k in 1 2 3; do adb shell am start -W -a android.intent.action.VIEW -d "oenod://inventory" $PKG >/dev/null 2>&1; sleep 8; clear_noise; has "Snap a bill" && break; launch; sleep 4; done; shot 60-inventory
+  if tap "Snap a bill"; then sleep 4; shot 61-billsnap; has "Take a photo of the bill" && res bill "Open Snap a bill" ok 61-billsnap || res bill "Open Snap a bill" FAIL 61-billsnap
+    snapbill(){ tap "Take a photo of the bill"; sleep 10; EXACT=1 has "OK" && { EXACT=1 tap "OK"; sleep 2; }; tap "Take picture"; sleep 4; EXACT=1 tap "Done (1)" || tap "Done"; sleep 12; }
+    snapbill; shot 62-bill-where; dump; cp u.xml $OUT/shots/62-bill-where.xml
+    grep -q "^BILL READ" $OUT/mock.log && res bill "Photo sent to OENOD AI" ok 62-bill-where || res bill "Photo sent to OENOD AI" FAIL 62-bill-where
+    has "Where should this go?" && ! has "Approve all" && res bill "Asks where first, nothing filed" ok 62-bill-where || res bill "Asks where first, nothing filed" FAIL 62-bill-where
+    tap "Stock and books"; sleep 3; shot 63-bill-review; dump; cp u.xml $OUT/shots/63-bill-review.xml
+    has "Sysco Edmonton" && res bill "Bill fields filled" ok 63-bill-review || res bill "Bill fields filled" FAIL 63-bill-review
+    for k in 1 2 3; do has "MILK 2% 4L" && break; up; done; shot 64-bill-lines; has "Milk 4L" && res bill "Lines matched to items" ok 64-bill-lines || res bill "Lines matched to items" FAIL 64-bill-lines
+    for k in 1 2 3 4 5 6; do has "Approve all" && break; up; done; tap "Approve all"; sleep 5; shot 65-bill-done; dump; cp u.xml $OUT/shots/65-bill-done.xml
+    grep -q 'BILL APPLY.*"where":"both"' $OUT/mock.log && grep -q 'BILL APPLY.*"product_id":31' $OUT/mock.log && res bill "Approve all sends stock + bill" ok 65-bill-done || res bill "Approve all sends stock + bill" FAIL 65-bill-done
+    has "2 items added to stock" && res bill "Done screen" ok 65-bill-done || res bill "Done screen" FAIL 65-bill-done
+    tap "Snap another bill"; sleep 4; snapbill; shot 66-bill2; tap "Books only"; sleep 3; for k in 1 2 3 4; do has "Add to my books" && break; up; done; tap "Add to my books"; sleep 4; shot 67-bill-409; dump; cp u.xml $OUT/shots/67-bill-409.xml
+    has "already in your books" && res bill "Same bill twice -> warning" ok 67-bill-409 || res bill "Same bill twice -> warning" FAIL 67-bill-409
+    EXACT=1 tap "STOCK ONLY" || EXACT=1 tap "Stock only"; sleep 4; shot 68-bill-stock
+    grep -q 'BILL APPLY.*"where":"stock"' $OUT/mock.log && res bill "Offer Stock only after 409" ok 68-bill-stock || res bill "Offer Stock only after 409" FAIL 68-bill-stock
+    [ "$(crashes)" = "$c0" ] && alive && res bill "No crash" ok - || res bill "No crash" CRASH -
+  else res bill "Snap a bill button" "NOT FOUND" 60-inventory; fi
   adb logcat -d | grep -E "FATAL EXCEPTION|ReactNativeJS|DocumentScanner|mlkit" | tail -200 > $OUT/logcat-scan.txt
   exit 0
 fi

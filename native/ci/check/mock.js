@@ -180,6 +180,17 @@ http.createServer((q, r) => {
     }
     if (u === '/api/scn1/scans/13/ava') return j({ scan: { ...(global.lastScan || scan), read: true, ai: { summary: 'Receipt from Costco Business Centre, Dec 6 2026: cleaning supplies and paper towels. Total $84.17 including $4.01 GST.', expense: { merchant: 'Costco Business Centre', date: '2026-12-06', total: 84.17, tax: 4.01, category: 'Supplies' } } } });
     if (u === '/api/scn1/scans/13/file') { try { r.writeHead(200, { 'content-type': 'image/jpeg' }); return r.end(require('fs').readFileSync(OUT + '/upload-thumb.jpg')); } catch (e) { return j({}, 404); } }
+    // 5.3 bpi1: Snap a bill
+    if (q.method === 'GET' && u === '/api/inv7') return j({ items: [{ id: 31, name: 'Milk 4L', sku: null, category: 'Dairy', unit: 'jug', bin: null, supplier_id: null, supplier: null, supplier_sku: null, lead_days: null, max_qty: null, stock: 6, on_order: 0, status: 'ok', reorder_level: 2, cost: 5.2, price: 0 },
+      { id: 32, name: 'Paper cups 12oz', sku: null, category: 'Supplies', unit: 'case', bin: null, supplier_id: null, supplier: null, supplier_sku: null, lead_days: null, max_qty: null, stock: 3, on_order: 0, status: 'ok', reorder_level: 1, cost: 40, price: 0 }],
+      totals: { tracked: 2, out: 0, low: 0, cost: 151.2, retail: 0, health: 100, reorder: 0 }, why: {}, incoming: [], moves: [], suppliers: [], suppliers_on: false });
+    if (u === '/api/inv7/ip/bill') { console.log('BILL READ', Buffer.concat(b).length); return j({ supplier: 'Sysco Edmonton', number: 'INV-4471', date: '2026-12-27', subtotal: 92, tax: 4.6, total: 96.6, where: 'both', dup: {}, account: '5000', account_name: 'Cost of goods sold', file_id: 77, file_hash: 'abc', po: null,
+      lines: [{ name: 'MILK 2% 4L', qty: 4, unit: 'jug', unit_price: 5.5, code: 'M4', match: { id: 31, name: 'Milk 4L', stock_unit: 'jug', qty: 4, cost: 5.5, old_cost: 5.2, change: 5.8, units_ok: true } },
+        { name: 'CUP 12OZ HOT', qty: 2, unit: 'case', unit_price: 35, code: 'C12', match: { id: 32, name: 'Paper cups 12oz', stock_unit: 'case', qty: 2, cost: 35, old_cost: 40, change: -12.5, units_ok: true } }] }); }
+    if (u === '/api/inv7/ip/bill/apply') { const body = Buffer.concat(b).toString(); console.log('BILL APPLY', body.slice(0, 600)); let o = {}; try { o = JSON.parse(body); } catch (e) {}
+      if (global.billDone && o.where !== 'stock') return j({ error: 'This invoice is already in your books: bill INV-4471 from Sysco Edmonton, 96.6. Pick "Stock only" to add just the items.' }, 409);
+      if (o.where !== 'stock') global.billDone = true;
+      return j({ items: (o.lines || []).length, value: 92, po: null, bill: o.where === 'stock' ? null : { id: 9, vendor: 'Sysco Edmonton', number: 'INV-4471', total: 96.6, account: '5000', due: '2027-01-26' } }); }
     if (u === '/api/exp5/item') { console.log('EXPENSE', Buffer.concat(b).toString().slice(0, 400)); return j({ ok: true, id: 501 }); }
     if (q.method === 'PUT' && u === '/api/scn1/scans/13') return j({ scan: { ...(global.lastScan || scan), dest: 'Expenses' } });
     if (u.startsWith('/api/nmv/')) {

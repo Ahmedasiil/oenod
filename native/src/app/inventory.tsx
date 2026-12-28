@@ -12,6 +12,7 @@ import { t } from '../lib/i18n';
 import { FH, V } from '../ui/M6';
 import { Btn, Card, Chips, Dot, Hero, In, Item, None, Pick, Search, Sheet, State, Tag, ToolPage, oops, useBusy } from '../ui/T1';
 import { openTool } from './web';
+import { router } from 'expo-router';
 
 type St = 'out' | 'low' | 'dead' | 'ok';
 type It = { id: number; name: string; sku: string | null; category: string | null; unit: string | null; bin: string | null; supplier_id: number | null; supplier: string | null; supplier_sku: string | null;
@@ -190,6 +191,7 @@ export default function Inventory() {
             <Btn text={t('Add item')} icon="plus" kind="blue" onPress={() => startEdit(null)} style={{ flex: 1 }} />
             <Btn text={t('Scan')} icon="scan" onPress={() => startScan('find')} busy={busy === 'look'} style={{ flex: 1 }} />
           </View>
+          <Btn text={t('Snap a bill')} icon="doc" kind="dark" onPress={() => router.push('/billsnap' as any)} />
           <Chips<Tab> value={tab} onChange={setTab} items={[['items', t('Items'), x.items.length], ['reorder', t('Reorder'), toOrder.length], ['incoming', t('Incoming'), x.incoming.length], ['history', t('History')], ['reports', t('Reports')]]} />
 
           {tab === 'items' ? (
