@@ -9,7 +9,7 @@ PKG=com.oenod.app
 adb shell settings put global hide_error_dialogs 1; adb shell settings put secure anr_show_background 0
 exec </dev/null
 shot(){ adb exec-out screencap -p > $OUT/shots/$1.png; }
-dump(){ rm -f u.xml; adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb pull /sdcard/u.xml u.xml >/dev/null 2>&1; }
+dump(){ rm -f u.xml; adb shell rm -f /sdcard/u.xml; adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb pull /sdcard/u.xml u.xml >/dev/null 2>&1; }
 find1(){ dump; python3 ui.py u.xml "$1" $2; }
 tap(){ for i in 1 2 3; do P=$(find1 "$1" $2) && { adb shell input tap $P; return 0; }; sleep 2; done; return 1; }
 has(){ dump; python3 ui.py u.xml "$1" >/dev/null; }
