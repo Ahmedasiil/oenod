@@ -72,6 +72,19 @@ if [ -n "$SCAN" ]; then
     grep -q 'BILL APPLY.*"where":"stock"' $OUT/mock.log && res bill "Offer Stock only after 409" ok 68-bill-stock || res bill "Offer Stock only after 409" FAIL 68-bill-stock
     [ "$(crashes)" = "$c0" ] && alive && res bill "No crash" ok - || res bill "No crash" CRASH -
   else res bill "Snap a bill button" "NOT FOUND" 60-inventory; fi
+  # 5.4 pbvc1: Video on the in-call screen (sample call via oenod://call?demo=1)
+  c0=$(crashes)
+  for k in 1 2 3; do adb shell am start -W -a android.intent.action.VIEW -d "oenod://call?demo=1" $PKG >/dev/null 2>&1; sleep 8; has "End call" && break; launch; sleep 4; done; shot 70-call
+  if tap "Turn into video call"; then sleep 4; shot 71-video-sheet; dump; cp u.xml $OUT/shots/71-video-sheet.xml
+    has "Start video call" && has "(587)" && res video "Sheet with masked number" ok 71-video-sheet || res video "Sheet with masked number" FAIL 71-video-sheet
+    tap "Start video call"; sleep 8; shot 72-video-room
+    grep -q '^VIDEO START.*"text":true' $OUT/mock.log && res video "Start sends text:true" ok 72-video-room || res video "Start sends text:true" FAIL 72-video-room
+    grep -q '^MC1 FIND' $OUT/mock.log && res video "Opens the Meet room" ok 72-video-room || res video "Opens the Meet room" FAIL 72-video-room
+    adb shell input keyevent 4; sleep 3; adb shell input keyevent 4; sleep 2; for k in 1 2 3; do has "End call" && break; adb shell am start -W -a android.intent.action.VIEW -d "oenod://call?demo=1" $PKG >/dev/null 2>&1; sleep 6; tap "Turn into video call"; sleep 5; done
+    has "Turn into video call" && tap "Turn into video call"; sleep 8; shot 73-video-joined; dump; cp u.xml $OUT/shots/73-video-joined.xml
+    has "Dana joined" && res video "Shows joined + Hang up" ok 73-video-joined || res video "Shows joined + Hang up" FAIL 73-video-joined
+    [ "$(crashes)" = "$c0" ] && alive && res video "No crash" ok - || res video "No crash" CRASH -
+  else res video "Video button" "NOT FOUND" 70-call; fi
   adb logcat -d | grep -E "FATAL EXCEPTION|ReactNativeJS|DocumentScanner|mlkit" | tail -200 > $OUT/logcat-scan.txt
   exit 0
 fi

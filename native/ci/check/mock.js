@@ -180,6 +180,14 @@ http.createServer((q, r) => {
     }
     if (u === '/api/scn1/scans/13/ava') return j({ scan: { ...(global.lastScan || scan), read: true, ai: { summary: 'Receipt from Costco Business Centre, Dec 6 2026: cleaning supplies and paper towels. Total $84.17 including $4.01 GST.', expense: { merchant: 'Costco Business Centre', date: '2026-12-06', total: 84.17, tax: 4.01, category: 'Supplies' } } } });
     if (u === '/api/scn1/scans/13/file') { try { r.writeHead(200, { 'content-type': 'image/jpeg' }); return r.end(require('fs').readFileSync(OUT + '/upload-thumb.jpg')); } catch (e) { return j({}, 404); } }
+    // 5.4 pbvc1: turn a call into a video call
+    if (u === '/api/pbx/takeover/mine') return j({ call: { id: 5 } });
+    if (u === '/api/pbx/calls/5/video') {
+      if (q.method === 'POST') { console.log('VIDEO START', Buffer.concat(b).toString()); global.vidAt = Date.now(); return j({ ok: true, join: 'https://oenod.com/j/4829135067', texted: true, emailed: false, warn: '', message: 'Video link texted. Keep talking until they join.' }); }
+      const g = global.vidAt ? (Date.now() - global.vidAt > 8000 ? { name: 'Dana', state: 'in' } : { name: 'Dana', state: 'lobby' }) : null;
+      return j({ number: '(587) •••-0142', can_text: true, email: '', room: global.vidAt ? { join: 'https://oenod.com/j/4829135067', texted: true, emailed: false } : null, guest: g });
+    }
+    if (u === '/api/public/mc1-find') { console.log('MC1 FIND', Buffer.concat(b).toString()); return j({ token: 'vidroom1' }); }
     // 5.3 bpi1: Snap a bill
     if (q.method === 'GET' && u === '/api/inv7') return j({ items: [{ id: 31, name: 'Milk 4L', sku: null, category: 'Dairy', unit: 'jug', bin: null, supplier_id: null, supplier: null, supplier_sku: null, lead_days: null, max_qty: null, stock: 6, on_order: 0, status: 'ok', reorder_level: 2, cost: 5.2, price: 0 },
       { id: 32, name: 'Paper cups 12oz', sku: null, category: 'Supplies', unit: 'case', bin: null, supplier_id: null, supplier: null, supplier_sku: null, lead_days: null, max_qty: null, stock: 3, on_order: 0, status: 'ok', reorder_level: 1, cost: 40, price: 0 }],
