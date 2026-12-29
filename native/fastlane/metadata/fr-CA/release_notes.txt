@@ -1,4 +1,3 @@
-OENOD 5.3
-- Photographiez une facture de fournisseur dans l'inventaire : l'IA d'OENOD lit chaque ligne, et vous choisissez où elle va (stock et livres, livres seulement ou stock seulement) avant que rien ne soit classé.
-- Les dépenses et OENOD Scan posent maintenant la même question : « Où cela doit-il aller? »
+OENOD 5.4
+- Transformez un appel en appel vidéo. Touchez Vidéo pendant l'appel : le client reçoit un lien par texto ou courriel, sans rien installer. Vous voyez quand il se joint.
 - Plus rapide et plus fluide partout.

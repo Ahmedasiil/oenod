@@ -1,4 +1,3 @@
-OENOD 5.3
-- Snap a supplier bill in Inventory: OENOD AI reads every line, and you choose where it goes (stock and books, books only or stock only) before anything is filed.
-- Expenses and OENOD Scan now ask the same "Where should this go?" question.
+OENOD 5.4
+- Turn any phone call into a video call. Tap Video during a call and the customer gets a link by text or email, with nothing to install. You see when they join.
 - Faster and smoother everywhere.
