@@ -24,7 +24,7 @@ echo -e "where\tbutton\tresult\tshot" > $OUT/results.tsv
 vidtest(){
   # 5.4 pbvc1: Video on the in-call screen (sample call via oenod://call?demo=1)
   c0=$(crashes)
-  adb logcat -c; for k in 1 2 3; do [ $k = 1 ] || launch; adb shell am start -W -a android.intent.action.VIEW -d "oenod://call?demo=1" -n $PKG/.MainActivityDefault >/dev/null 2>&1; sleep 6; shot 69-call-$k; dump; cp u.xml $OUT/shots/69-call-$k.xml; sleep 4; has "End call" && break; done; shot 70-call; adb logcat -d | grep -E "ReactNativeJS|FATAL|expo-router|ActivityTaskManager.*oenod" | tail -80 > $OUT/logcat-call.txt
+  adb logcat -c; for k in 1 2 3; do [ $k = 1 ] || launch; adb shell am start -W -a android.intent.action.VIEW -d "oenod://call?demo=1" -n $PKG/.MainActivityDefault >/dev/null 2>&1; sleep 6; shot 69-call-$k; dump; cp u.xml $OUT/shots/69-call-$k.xml; sleep 4; has "End call" && break; done; shot 70-call; adb logcat -d | grep -E "ReactNativeJS|FATAL|expo-router|ActivityTaskManager.*oenod|\[nav\]" | tail -80 > $OUT/logcat-call.txt
   if tap "Turn into video call"; then sleep 4; shot 71-video-sheet; dump; cp u.xml $OUT/shots/71-video-sheet.xml
     has "Start video call" && has "(587)" && res video "Sheet with masked number" ok 71-video-sheet || res video "Sheet with masked number" FAIL 71-video-sheet
     tap "Start video call"; sleep 8; shot 72-video-room

@@ -42,7 +42,7 @@ export default function CallScreen() {
   const [vid, setVid] = useState(false); // 5.4 pbvc1
   useEffect(() => { const i = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(i); }, []);
   const wasDemo = useRef(false); if (demo === '1') wasDemo.current = true;
-  useEffect(() => { console.log('[call] open', JSON.stringify({ demo, live: !!live })); }, []);
+  useEffect(() => { console.log('[call] open', JSON.stringify({ demo, live: !!live })); return () => console.log('[call] unmount'); }, []);
   // Close when the call is gone, but not on a blink (params can arrive a moment late) and never for the preview call.
   useEffect(() => { if (!c && !wasDemo.current) { const tm = setTimeout(() => { if (!wasDemo.current) { console.log('[call] close, no call'); router.canGoBack() ? router.back() : router.replace('/'); } }, 1200); return () => clearTimeout(tm); } }, [!!c]);
   const status = !c ? t('Call ended') : c.state === 'live' ? (c.held ? t('On hold') : mmss(now - (c.since || now)))
