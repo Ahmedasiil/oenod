@@ -175,7 +175,7 @@ function Gate() {
         <Stack.Screen name="mail/new" options={{ contentStyle: { backgroundColor: '#0A0B10' } }} />
         <Stack.Screen name="web" options={{ animation: 'slide_from_bottom' }} />
         <Stack.Screen name="kiosk" options={{ animation: 'fade', gestureEnabled: false, contentStyle: { backgroundColor: '#000C58' } }} />
-        <Stack.Screen name="call" options={{ presentation: 'fullScreenModal', gestureEnabled: false, contentStyle: { backgroundColor: '#000C58' } }} />
+        <Stack.Screen name="call" options={{ presentation: Platform.OS === 'ios' ? 'fullScreenModal' : 'card', animation: Platform.OS === 'ios' ? undefined : 'slide_from_bottom', gestureEnabled: false, contentStyle: { backgroundColor: '#000C58' } }} />
       </Stack.Protected>
       <Stack.Protected guard={!signedIn} redirectTo="/">
         <Stack.Screen name="welcome" options={{ contentStyle: { backgroundColor: '#050B24' } }} />
