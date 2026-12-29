@@ -36,9 +36,9 @@ vidtest(){
     [ "$(crashes)" = "$c0" ] && alive && res video "No crash" ok - || res video "No crash" CRASH -
   else res video "Video button" "NOT FOUND" 70-call; fi
 }
-if [ -n "$VIDONLY" ]; then launch; vidtest; exit 0; fi
 
 res(){ echo -e "$1\t$2\t$3\t$4" >> $OUT/results.tsv; }
+if [ -n "$VIDONLY" ]; then launch; vidtest; exit 0; fi
 
 # 5.1 native screens (N51=1): open each by link, check the main parts, tap the main buttons.
 if [ -n "$SCAN" ]; then
