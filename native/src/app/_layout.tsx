@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { Stack, router, usePathname } from 'expo-router';
+import { Stack, router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useFonts } from 'expo-font';
 import { AppState } from 'react-native';
@@ -25,8 +25,6 @@ import { startSeasonIcon } from '../lib/seasonIcon';
 import { WebWarm } from '../ui/WebWarm';
 
 function Gate() {
-  const path = usePathname();
-  useEffect(() => { console.log('[nav]', path); }, [path]);
   const { ready, session } = useAuth();
   // Seasonal logo: HQ's on/off switch, checked once a day and whenever the app comes back.
   useEffect(() => { loadSeasonSwitch(); const sub = AppState.addEventListener('change', (st) => { if (st === 'active') loadSeasonSwitch(); }); const stop = startSeasonIcon(); return () => { sub.remove(); stop(); }; }, []);

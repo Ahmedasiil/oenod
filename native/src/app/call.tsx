@@ -40,17 +40,17 @@ export default function CallScreen() {
   const ini = (c?.from || '').replace(/[^A-Za-z ]/g, '').trim().split(/\s+/).map((w: string) => w[0]).join('').slice(0, 2).toUpperCase();
   const [now, setNow] = useState(Date.now());
   const [vid, setVid] = useState(false); // 5.4 pbvc1
-  useEffect(() => { const i = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(i); }, []);
+  const still = !live && demo === '1'; // preview call: no ticking clock or spinning rings, so screenshots and screen readers see a still screen
+  useEffect(() => { if (still) return; const i = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(i); }, [still]);
   const wasDemo = useRef(false); if (demo === '1') wasDemo.current = true;
-  useEffect(() => { console.log('[call] open', JSON.stringify({ demo, live: !!live })); return () => console.log('[call] unmount'); }, []);
   // Close when the call is gone, but not on a blink (params can arrive a moment late) and never for the preview call.
-  useEffect(() => { if (!c && !wasDemo.current) { const tm = setTimeout(() => { if (!wasDemo.current) { console.log('[call] close, no call'); router.canGoBack() ? router.back() : router.replace('/'); } }, 1200); return () => clearTimeout(tm); } }, [!!c]);
+  useEffect(() => { if (!c && !wasDemo.current) { const tm = setTimeout(() => { if (!wasDemo.current) { router.canGoBack() ? router.back() : router.replace('/'); } }, 1200); return () => clearTimeout(tm); } }, [!!c]);
   const status = !c ? t('Call ended') : c.state === 'live' ? (c.held ? t('On hold') : mmss(now - (c.since || now)))
     : c.state === 'reconnecting' ? t('Reconnecting…') : c.state === 'ended' ? t('Call ended') : t('Connecting…');
   return (
     <View style={{ flex: 1, backgroundColor: '#000C58', paddingTop: insets.top + 28, paddingBottom: insets.bottom + 36, paddingHorizontal: 24, justifyContent: 'space-between' }}>
       <HeroGradient width={width} height={height} fade={false} />
-      <Bands size={Math.min(width, 520) * 0.95} style={{ position: 'absolute', alignSelf: 'center', top: insets.top + 40, left: (width - Math.min(width, 520) * 0.95) / 2, opacity: 0.55 }} />
+      <Bands spin={!still} size={Math.min(width, 520) * 0.95} style={{ position: 'absolute', alignSelf: 'center', top: insets.top + 40, left: (width - Math.min(width, 520) * 0.95) / 2, opacity: 0.55 }} />
       <View style={{ alignItems: 'center', gap: 10 }}>
         <Logo width={64} color="#FFFFFF" />
         <View style={{ width: 104, height: 104, borderRadius: 52, marginTop: 28, marginBottom: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: '#0D0F18', borderWidth: 1, borderColor: 'rgba(185,196,255,0.25)' }}>
