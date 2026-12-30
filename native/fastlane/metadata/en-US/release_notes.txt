@@ -1,3 +1,2 @@
-OENOD 5.4
-- Turn any phone call into a video call. Tap Video during a call and the customer gets a link by text or email, with nothing to install. You see when they join.
-- Faster and smoother everywhere.
+OENOD 5.4.1
+- Video calls from a phone call keep their sound: the call stays clear while you open video, and the video keeps its sound after you hang up the phone.

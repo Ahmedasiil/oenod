@@ -1,3 +1,2 @@
-OENOD 5.4
-- Transformez un appel en appel vidéo. Touchez Vidéo pendant l'appel : le client reçoit un lien par texto ou courriel, sans rien installer. Vous voyez quand il se joint.
-- Plus rapide et plus fluide partout.
+OENOD 5.4.1
+- Les appels vidéo lancés depuis un appel gardent leur son : l'appel reste clair pendant l'ouverture de la vidéo, et la vidéo garde le son après avoir raccroché.
