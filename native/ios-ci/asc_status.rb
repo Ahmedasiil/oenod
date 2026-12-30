@@ -22,3 +22,26 @@ end
   a = s['attributes']
   puts "RESULT review submission #{s['id']}: #{a['state']} submitted #{a['submittedDate']}"
 end
+def send_json(path, body)
+  u = URI("https://api.appstoreconnect.apple.com#{path}")
+  req = Net::HTTP::Post.new(u); req['Authorization'] = "Bearer #{token}"; req['Content-Type'] = 'application/json'
+  req.body = body.to_json
+  r = Net::HTTP.start(u.host, 443, use_ssl: true) { |h| h.request(req) }
+  [r.code, (JSON.parse(r.body) rescue {})]
+end
+users = get('/v1/users?limit=50')['data'] || []
+puts "RESULT team users: #{users.size}, roles: #{users.map { |x| (x['attributes']['roles'] || []).join('+') }.join(', ')}"
+code, g = send_json('/v1/betaGroups', { data: { type: 'betaGroups', attributes: { name: 'OENOD team', isInternalGroup: true, hasAccessToAllBuilds: true },
+  relationships: { app: { data: { type: 'apps', id: app['id'] } } } } })
+puts "RESULT create internal group: http #{code} #{g.dig('errors', 0, 'detail')}"
+gid = g.dig('data', 'id')
+if gid
+  users.each_with_index do |usr, i|
+    a = usr['attributes']
+    c, t = send_json('/v1/betaTesters', { data: { type: 'betaTesters', attributes: { email: a['username'], firstName: a['firstName'], lastName: a['lastName'] },
+      relationships: { betaGroups: { data: [{ type: 'betaGroups', id: gid }] } } } })
+    puts "RESULT add team user #{i + 1} to group: http #{c} #{t.dig('errors', 0, 'detail')}"
+  end
+end
+b = get("/v1/builds?filter[app]=#{app['id']}&filter[version]=541&fields[builds]=usesNonExemptEncryption,processingState")['data']&.first
+puts "RESULT build 541 encryption flag: #{b && b['attributes']['usesNonExemptEncryption'].inspect}"
