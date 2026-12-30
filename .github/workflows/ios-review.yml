@@ -11,7 +11,7 @@ permissions:
   contents: read
 jobs:
   finish:
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
     env:
       APPLE_KEY_ID: ${{ secrets.APPLE_KEY_ID }}
       APPLE_ISSUER_ID: ${{ secrets.APPLE_ISSUER_ID }}
@@ -22,4 +22,4 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Finish setup
-        run: gem list -i jwt >/dev/null || gem install jwt; ruby native/ios-ci/asc_finish.rb
+        run: sudo gem install jwt --no-document; ruby native/ios-ci/asc_finish.rb
