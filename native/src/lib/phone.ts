@@ -28,6 +28,9 @@ let view: CallView | null = null;
 const subs = new Set<() => void>();
 const emit = () => subs.forEach((f) => f());
 const set = (v: CallView | null) => { view = v; emit(); };
+/** 5.4.1: is a phone call up right now (the Meet room leaves the audio to the call), and a way to hear when it changes. */
+export const phoneLive = () => !!view && view.state !== 'ended';
+export const onPhone = (f: () => void) => { subs.add(f); return () => { subs.delete(f); }; };
 
 /** Who is calling, as CallKit shows it: the number, or a client name without the "client:" prefix. */
 const who = (s?: string) => (s || '').replace(/^client:/, '') || 'OENOD';
